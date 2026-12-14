@@ -268,7 +268,7 @@ async function main() {
 	renameFileExt(indexDtsPath, indexDmtsPath);
 
 	// 使用 tsc 编译 index.ts 到 dist 目录，格式为 CJS
-	execSync("tsc --project build-tsconfig.json --module commonjs --moduleResolution node10", { stdio: "inherit" });
+	execSync("tsc --project build-tsconfig.json --module commonjs", { stdio: "inherit" });
 	// 将生成的 index.js 重命名为 index.cjs
 	const indexCjsPath = join(DIST_DIR, "index.cjs");
 	renameFileExt(indexJsPath, indexCjsPath);
