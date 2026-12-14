@@ -22,6 +22,21 @@
 
 ---
 
+## 在线预览
+
+Playground 基于 admin-icon 构建，支持在浏览器中预览与检索全部图标：
+
+🔗 **https://condorheroblog.github.io/admin-icon/**
+
+两大特色能力：
+
+| 能力         | 说明                                                                 |
+|--------------|----------------------------------------------------------------------|
+| 大模型文字搜索 | 基于 WebGPU 运行的 `gpu-icons-search` 模型，用自然语言描述即可检索到匹配图标；不支持 WebGPU 时自动回退到静态别名表。 |
+| 画图搜索      | 在画板上手绘草图，通过 `sketch-svg-match` 实时匹配最接近的图标，支持分组评分与离线 Worker 加速。 |
+
+---
+
 ## 快速开始
 
 admin-icon 是一个示例项目，并没有发布到 npm，构建产物只是一个符合 [IconifyJSON](https://iconify.design/docs/types/iconify-json.html) 规范的仓库，仓库最终的构建产物和 [@iconify-json/ri](https://www.npmjs.com/package/@iconify-json/ri) 基本相同。
