@@ -1,8 +1,9 @@
 :root {
-  --bg: #ffffff;
-  --surface: #f6f7f9;
-  --surface-hover: #eceef2;
-  --border: #e2e5ea;
+  /* 不使用纯白 #fff：带极淡冷灰，纯白图标在此底色上能显出细微轮廓 */
+  --bg: #f7f8fa;
+  --surface: #f0f1f4;
+  --surface-hover: #e4e7ec;
+  --border: #dde0e6;
   --fg: #1f2328;
   --muted: #6b7280;
   --accent: #2f6feb;
@@ -24,10 +25,11 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0d1117;
-  --surface: #161b22;
-  --surface-hover: #1f2630;
-  --border: #2b323c;
+  /* 不用纯黑：带极淡冷灰调，纯黑图标在此底色上能显出细微轮廓 */
+  --bg: #16181d;
+  --surface: #22252d;
+  --surface-hover: #2b2f39;
+  --border: #363b47;
   --fg: #e6edf3;
   --muted: #9aa4b2;
   --accent: #5b9bff;
