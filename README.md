@@ -117,3 +117,49 @@ import "admin-icon/dist/index.css"
 - [OpenTiny Icons](https://github.com/opentiny/icons)
 - [@iconify-json/ri](https://www.npmjs.com/package/@iconify-json/ri)
 - [Iconify Inspector](https://github.com/nekomeowww/iconify-inspector)
+
+---
+
+## 模板改造清单
+
+本仓库是一个模板项目，用户克隆后落地为自己的图标集时，**仅需替换以下内容**。图标前缀、CSS 类名、`info.json` 中的 name 都会自动取自 `package.json` 的 `name` 字段，无需逐处修改。
+
+### 1. 图标内容（必改）
+
+| 位置 | 说明 |
+|------|------|
+| `src/svg/` | 清空示例图标，换成你自己的 SVG。支持子目录，会自动按文件夹生成分类。 |
+
+### 2. 包信息（必改，一次全改）
+
+| 位置 | 说明 |
+|------|------|
+| `package.json` | `name`（直接决定图标前缀、CSS 类名与 `info.json` 中的 name，例如改成 `my-icons` → 类名 `my-icons-home`）、`version`、`description`、`author`、`license`、`homepage`/`repository`/`bugs`、`publishConfig.registry`（私有发布改为内网 npm 地址）。 |
+| `LICENSE` | 版权行 `Copyright (c) 2025 CondorHero` 改为你的名称。 |
+
+### 3. 在线预览 Playground（按需改）
+
+| 位置 | 说明 |
+|------|------|
+| `playground/vite.config.ts` | `base` 与 PWA 的 `start_url`/`scope`（GitHub Pages 部署路径，按你的仓库名调整；部署到根域名可改为 `"/"`）、manifest 的 `name`/`short_name`/`description`。 |
+| `playground/index.html` | 站点标题与 meta description。 |
+| `playground/public/` | 图标站自己的 favicon、PWA 图标（`admin-icon.svg` 是源文件，改完后重跑 `pnpm pwa:assets`）。 |
+| `playground/plugins/admin-icon-data.ts` 与 `src/env.d.ts` | 虚拟模块名 `virtual:admin-icon/*`（仅起内部约定作用，不同步改名也不影响功能）。 |
+| `playground/src/composables/useSettings.ts` | localStorage 键名 `admin-icon-playground:settings`。 |
+
+### 4. GitHub Pages 部署（按需改）
+
+| 位置 | 说明 |
+|------|------|
+| `.github/workflows/deploy.yml` | 部署在打 `v*` 标签时触发；其中 `pnpm --filter icones run build` 是旧包名残留，应改为 `pnpm --filter admin-icon-playground run build`。 |
+
+### 5. Iconfont 同步能力（按需）
+
+从 Iconfont 更新图标的流程依赖仓库根目录的 `iconfont/` 下载包，仅在使用 iconfont 时需要：
+
+| 位置 | 说明 |
+|------|------|
+| `scripts/extract-svg.ts` | `ICON_PREFIX = "icon-"` 需与你的 iconfont 项目类名前缀一致；不使用 iconfont 可忽略，直接往 `src/svg/` 放 SVG 即可。 |
+| `src/svg-meta.json` | 由 extract 脚本自动生成的中文图标名映射，无需手改；该文件不存在时构建会自动跳过 `keywords.json`。 |
+
+> 除以上位置外，其余代码（构建流程、搜索算法、UI 组件）均与具体品牌无关，直接复用即可。
