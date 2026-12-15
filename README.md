@@ -66,6 +66,17 @@ npm publish        # 或发到公司内网 npm
 
 ---
 
+## 从 Iconfont 更新图标
+
+在 iconfont 网站下载自己的项目，将解压内容覆盖到 [iconfont/](iconfont/) 目录，然后依次执行：
+
+```bash
+pnpm extract:svg   # 把 iconfont.js 拆成独立 SVG 到 src/svg/
+pnpm build         # 生成 dist/ 产物
+```
+
+---
+
 ## 使用方式
 
 如果项目使用的是 Iconify 和 [unplugin-icons](https://github.com/unplugin/unplugin-icons) 就可以在项目按如下方式使用自己的图标。

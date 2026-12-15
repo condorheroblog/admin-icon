@@ -1,4 +1,8 @@
+packages:
+  - playground
+
 allowBuilds:
   esbuild: true
+  node-pty: false
   pnpm: true
   vue-demi: true
