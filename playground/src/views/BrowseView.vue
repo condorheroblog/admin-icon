@@ -798,7 +798,10 @@ onMounted(async () => {
       categorySets.set(category.name, toIndexSet(category.names, cat));
     for (const variant of cat.variants ?? [])
       variantSets.set(variant.label, toIndexSet(variant.names, cat));
-    search = createTextSearch(cat.names);
+    // 文字搜索同时索引中文名（label）；无中文名时 labels 为空映射，行为不变
+    const labels = new Map<string, string>();
+    for (const entry of cat.entries) if (entry.label) labels.set(entry.name, entry.label);
+    search = createTextSearch(cat.names, labels);
     applyRouteQuery();
     loading.value = false;
     // 默认按相关度排序，索引在首次需要时构建（Worker 中进行，不阻塞主线程）

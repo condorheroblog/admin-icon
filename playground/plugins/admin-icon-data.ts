@@ -11,16 +11,28 @@ const FILES = {
   "virtual:admin-icon/metadata": "metadata.json",
 } as const;
 
+/** 图标中文名：iconfont 下载包存在时才生成，缺失时回退空对象 */
+const KEYWORDS_ID = "virtual:admin-icon/keywords";
+const KEYWORDS_FILE = "keywords.json";
+
 export function adminIconDataPlugin(): Plugin {
-  const ids = new Set<string>(Object.keys(FILES));
+  const ids = new Set<string>([...Object.keys(FILES), KEYWORDS_ID]);
   return {
     name: "admin-icon-data",
     resolveId(id: string) {
       return ids.has(id) ? `\0${id}` : null;
     },
     load(id: string) {
-      const key = id.replace("\0", "") as keyof typeof FILES;
-      const file = FILES[key];
+      const key = id.replace("\0", "");
+      if (key === KEYWORDS_ID) {
+        const full = path.join(DIST_DIR, KEYWORDS_FILE);
+        if (!fs.existsSync(full)) return `export default {}`;
+        this.addWatchFile(full); // dist 变更时 dev 自动失效重载
+        const raw = fs.readFileSync(full, "utf-8");
+        JSON.parse(raw); // 提前校验，坏 JSON 直接报错而不是白屏
+        return `export default ${raw.trim()}`;
+      }
+      const file = FILES[key as keyof typeof FILES];
       if (!file) return null;
       const full = path.join(DIST_DIR, file);
       if (!fs.existsSync(full)) {

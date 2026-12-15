@@ -13,6 +13,9 @@
   /* 基准（被钉住的图标）：薄荷绿同色系，与 accent 蓝 / related 高亮拉开距离 */
   --anchor: #3d9a7e;
 
+  /* 文字搜索命中高亮：薄薄的奶油黄底（荧光笔感），文字保持原色 */
+  --search-highlight-bg: #fff3bf;
+
   --radius-control: 8px;
   --radius-card: 12px;
   --font-ui:
@@ -29,4 +32,5 @@
   --muted: #9aa4b2;
   --accent: #5b9bff;
   --anchor: #4db89a;
+  --search-highlight-bg: #4a3d16;
 }

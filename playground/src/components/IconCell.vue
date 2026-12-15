@@ -28,6 +28,9 @@ const emit = defineEmits<{ enter: [index: number]; select: [index: number] }>();
 const { t } = useI18n();
 
 const segments = computed(() => splitHighlightSegments(props.entry.name, props.terms));
+const labelSegments = computed(() =>
+  props.entry.label ? splitHighlightSegments(props.entry.label, props.terms) : [],
+);
 </script>
 
 <template>
@@ -44,13 +47,22 @@ const segments = computed(() => splitHighlightSegments(props.entry.name, props.t
     <span v-if="related" class="badge mono">{{ formatPercent(related.score) }}</span>
 
     <span v-if="showName" class="name mono">
-      <template v-for="(segment, position) in segments" :key="position">
-        <mark v-if="segment.match">{{ segment.text }}</mark>
-        <template v-else>{{ segment.text }}</template>
-      </template>
+      <span v-if="entry.label" class="name-label">
+        <template v-for="(segment, position) in labelSegments" :key="position">
+          <mark v-if="segment.match">{{ segment.text }}</mark>
+          <template v-else>{{ segment.text }}</template>
+        </template>
+      </span>
+      <span class="name-code">
+        <template v-for="(segment, position) in segments" :key="position">
+          <mark v-if="segment.match">{{ segment.text }}</mark>
+          <template v-else>{{ segment.text }}</template>
+        </template>
+      </span>
     </span>
 
     <span v-if="hovered" class="tip">
+      <span v-if="entry.label" class="tip-label">{{ entry.label }}</span>
       <span class="tip-name mono">
         <template v-for="(segment, position) in segments" :key="position">
           <mark v-if="segment.match">{{ segment.text }}</mark>
@@ -85,9 +97,13 @@ const segments = computed(() => splitHighlightSegments(props.entry.name, props.t
   color: var(--fg);
 }
 
-/* 名称区占位：图标仍在上方区域内居中 */
+/* 名称区占位：图标仍在上方区域内居中；有中文名时两行 */
 .icon-cell.with-name {
   padding-bottom: 32px;
+}
+
+.icon-cell.with-name:has(.name-label) {
+  padding-bottom: 46px;
 }
 
 .icon-cell:hover,
@@ -134,9 +150,10 @@ const segments = computed(() => splitHighlightSegments(props.entry.name, props.t
   left: 8px;
   right: 8px;
   bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   font-size: 11px;
   line-height: 14px;
   text-align: center;
@@ -144,9 +161,27 @@ const segments = computed(() => splitHighlightSegments(props.entry.name, props.t
   pointer-events: none;
 }
 
+/* 中文名在上（主显示），code 在下（次要）；各自单行截断 */
+.name-label,
+.name-code {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.name-label {
+  color: var(--fg);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.name-code {
+  color: var(--muted);
+}
+
 .name mark,
 .tip mark {
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  background: var(--search-highlight-bg);
   color: inherit;
   border-radius: 2px;
 }

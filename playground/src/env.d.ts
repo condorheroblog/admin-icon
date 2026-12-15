@@ -23,3 +23,8 @@ declare module "virtual:admin-icon/metadata" {
   const data: IconifyMetaData;
   export default data;
 }
+declare module "virtual:admin-icon/keywords" {
+  /** 图标名 → 中文名；iconfont 下载包缺省时为空对象 */
+  const data: Record<string, string>;
+  export default data;
+}

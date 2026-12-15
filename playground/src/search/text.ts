@@ -31,11 +31,19 @@ export interface LiteralResult {
 export function rankMatches(
   terms: readonly SearchTerm[],
   recalls: readonly (readonly string[])[],
+  /** 图标名 → 中文名；中文名与图标名分别打分后取最高 */
+  labels: ReadonlyMap<string, string> = new Map(),
 ): Map<string, IconMatch> {
   const best = new Map<string, IconMatch>();
   terms.forEach((term, t) => {
     for (const name of recalls[t]) {
-      const score = term.weight * scoreName(name.toLowerCase(), term.parts);
+      // 图标名与中文名分别打分，取较高者
+      let score = term.weight * scoreName(name.toLowerCase(), term.parts);
+      const label = labels.get(name);
+      if (label) {
+        const labelScore = term.weight * scoreName(label.toLowerCase(), term.parts);
+        if (labelScore > score) score = labelScore;
+      }
       const prev = best.get(name);
       if (!prev || score > prev.score) {
         best.set(name, {
@@ -71,8 +79,27 @@ export interface TextSearch {
   ): Promise<Map<string, IconMatch>>;
 }
 
-export function createTextSearch(names: readonly string[]): TextSearch {
-  const fzf = new AsyncFzf(names as string[], {
+export function createTextSearch(
+  names: readonly string[],
+  /** 图标名 → 中文名；中文名同时进入 fzf 索引与打分 */
+  labels: ReadonlyMap<string, string> = new Map(),
+): TextSearch {
+  // fzf 索引条目 = 图标名 + 中文名（中文按空格参与分词），命中后统一映射回图标名
+  const entries: string[] = [];
+  const entryToName = new Map<string, string>();
+  for (const name of names) {
+    entries.push(name);
+    entryToName.set(name, name);
+    const label = labels.get(name);
+    if (label) {
+      const labelEntry = label.replace(/\s+/g, " ").trim();
+      if (labelEntry && !entries.includes(labelEntry)) {
+        entries.push(labelEntry);
+        entryToName.set(labelEntry, name);
+      }
+    }
+  }
+  const fzf = new AsyncFzf(entries, {
     casing: "case-insensitive",
     match: asyncExtendedMatch,
   });
@@ -84,13 +111,19 @@ export function createTextSearch(names: readonly string[]): TextSearch {
 
       // query 原样传入，含操作符
       const hits = await fzf.find(trimmed);
-      const recalled = hits.map((hit) => hit.item);
+      const recalled = [...new Set(hits.map((hit) => entryToName.get(hit.item) ?? hit.item))];
 
       if (hasOperators(trimmed)) {
         const matches = new Map<string, IconMatch>();
         for (const name of recalled) {
-          const { score, matchedTerms } = scoreExtendedQuery(name.toLowerCase(), trimmed);
-          matches.set(name, { name, score, matchedTerms });
+          // 操作符查询：图标名与中文名都参与打分，取最高
+          const nameScore = scoreExtendedQuery(name.toLowerCase(), trimmed);
+          const labelEntry = labels.get(name);
+          const labelScore = labelEntry
+            ? scoreExtendedQuery(`${name} ${labelEntry.toLowerCase()}`, trimmed)
+            : null;
+          const best = labelScore && labelScore.score > nameScore.score ? labelScore : nameScore;
+          matches.set(name, { name, score: best.score, matchedTerms: best.matchedTerms });
         }
         return { matches, terms: [], recalls: [], operator: true };
       }
@@ -101,7 +134,7 @@ export function createTextSearch(names: readonly string[]): TextSearch {
         .filter(Boolean)
         .map((token) => ({ parts: splitParts(token), weight: 1 }));
       const recalls = terms.map(() => recalled);
-      return { matches: rankMatches(terms, recalls), terms, recalls, operator: false };
+      return { matches: rankMatches(terms, recalls, labels), terms, recalls, operator: false };
     },
 
     async merge(literal, predictions) {
@@ -119,9 +152,9 @@ export function createTextSearch(names: readonly string[]): TextSearch {
           weight: predictionWeight(prediction),
           predictedFrom: { from: prediction.from, word: prediction.word, kind: prediction.kind },
         });
-        recalls.push(hits.map((hit) => hit.item));
+        recalls.push([...new Set(hits.map((hit) => entryToName.get(hit.item) ?? hit.item))]);
       }
-      return rankMatches(terms, recalls);
+      return rankMatches(terms, recalls, labels);
     },
   };
 }

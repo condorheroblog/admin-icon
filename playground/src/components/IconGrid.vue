@@ -7,8 +7,9 @@ import IconCell from "./IconCell.vue";
 
 const GAP = 8;
 const HEADER_HEIGHT = 36;
-/** 名称行占位：行高 14px + 底部留白 6px */
+/** 名称行占位：单行 14px + 底部留白 6px；有中文名时两行再加 16px */
 const NAME_BLOCK = 20;
+const NAME_BLOCK_TWO_LINES = 36;
 
 const props = defineProps<{
   /** 扁平顺序：各分段按顺序拼接 */
@@ -55,7 +56,13 @@ function nameWidth(name: string): number {
 const nameWidthP80 = computed(() => {
   if (!props.showNames) return 0;
   if (props.order.length === 0) return 0;
-  const list = props.order.map((position) => nameWidth(props.entries[position].name));
+  // 有中文名时取中文名与 code 中较宽者；否则只用 code
+  const list = props.order.map((position) => {
+    const entry = props.entries[position];
+    const name = nameWidth(entry.name);
+    const label = entry.label ? nameWidth(entry.label) : 0;
+    return Math.max(name, label);
+  });
   list.sort((a, b) => a - b);
   // P80：线性插值，避免极端长名（如 'align-item-left-line'）把整行撑得过宽
   const rank = (list.length - 1) * 0.8;
@@ -67,7 +74,12 @@ const nameWidthP80 = computed(() => {
 
 // 列宽 = max(图标最小宽度, P80 名称宽度 + 左右内边距)；与真实网格单元内边距 8+8 对齐
 const cellWidth = computed(() => Math.max(props.iconSize + 24, nameWidthP80.value + 16));
-const cellHeight = computed(() => props.iconSize + 24 + (props.showNames ? NAME_BLOCK : 0));
+/** 当前显示集合中是否存在中文名；决定名称行是否为两行 */
+const hasLabel = computed(() => props.order.some((position) => props.entries[position].label));
+const cellHeight = computed(() => {
+  if (!props.showNames) return props.iconSize + 24;
+  return props.iconSize + 24 + (hasLabel.value ? NAME_BLOCK_TWO_LINES : NAME_BLOCK);
+});
 
 const { container, layout, range } = useVirtualGrid({
   blocks: toRef(props, "blocks"),

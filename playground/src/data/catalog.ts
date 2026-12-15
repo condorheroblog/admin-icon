@@ -7,6 +7,8 @@ import { bucketVariants, resolveVariantRules, resolveVariantTheme, variantOf } f
 export interface IconEntry {
   /** 图标名：icons.json 的键（含别名键） */
   name: string;
+  /** iconfont 下载包提供的中文名；无则为 null */
+  label: string | null;
   /** 解析别名后的真实图标名；视觉索引与相似度以它为准 */
   canonical: string;
   /** 完整 <svg>（含 viewBox 与变换），渲染与建索引共用同一份 */
@@ -66,6 +68,7 @@ export function buildEntry(
   name: string,
   categories: string[],
   variant: string | null,
+  label: string | null,
 ): IconEntry | null {
   const canonical = resolveCanonical(set, name);
   if (!canonical) return null;
@@ -77,6 +80,7 @@ export function buildEntry(
   const [, , w, h] = attributes.viewBox.split(/\s+/).map(Number);
   return {
     name,
+    label,
     canonical,
     svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${attributes.viewBox}" aria-hidden="true">${body}</svg>`,
     viewBox: attributes.viewBox,
@@ -87,7 +91,7 @@ export function buildEntry(
 }
 
 export function buildCatalog(data: IconData): Catalog {
-  const { icons, metadata } = data;
+  const { icons, metadata, keywords } = data;
 
   // 分类：icons.json 优先，回退 metadata.json；派生 图标 → 分类[] 反查表
   const rawCategories = icons.categories ?? metadata.categories ?? {};
@@ -112,6 +116,7 @@ export function buildCatalog(data: IconData): Catalog {
       name,
       categoriesOf.get(name) ?? [],
       variantOf(name, rules, fallback),
+      keywords[name] ? keywords[name] : null,
     );
     if (entry) entries.push(entry);
   }
