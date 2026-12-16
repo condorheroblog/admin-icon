@@ -1,5 +1,3 @@
-/* eslint-disable no-console */
-
 /*
  * 抽离脚本：解析 iconfont/iconfont.js 中合并的 SVG symbol，
  * 把每个 symbol 拆成独立的 SVG 文件，输出到 src/svg 目录
@@ -27,7 +25,7 @@ const content = fs.readFileSync(ICONFONT_FILE, "utf-8");
  * 这样 build.ts 只依赖 src/svg 与 src/svg-meta.json，不再直接读 iconfont/ 目录
  */
 const fontMeta = JSON.parse(fs.readFileSync(ICONFONT_META_FILE, "utf-8")) as {
-	glyphs: Array<{ name: string; font_class: string }>;
+	glyphs: Array<{ name: string, font_class: string }>
 };
 const nameByClass: Record<string, string> = {};
 for (const g of fontMeta.glyphs) {
@@ -53,7 +51,9 @@ for (const [, attrs, inner] of svgString.matchAll(/<symbol\b([^>]*)>([\s\S]*?)<\
 	/* 去掉 id 属性，其余属性（如 viewBox）原样保留到 svg 标签上 */
 	const svgAttrs = attrs.replace(/\s*id="[^"]*"/, "");
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg"${svgAttrs}>${inner}</svg>`;
-	const name = id.startsWith(ICON_PREFIX) ? id.slice(ICON_PREFIX.length) : id;
+	const name = id.startsWith(ICON_PREFIX)
+		? id.slice(ICON_PREFIX.length)
+		: id;
 
 	fs.writeFileSync(join(OUTPUT_DIR, `${name}.svg`), svg);
 	count++;
@@ -69,7 +69,7 @@ for (const [cls, n] of Object.entries(nameByClass)) {
 	if (extractedNames.has(cls))
 		filteredMeta[cls] = n;
 }
-fs.writeFileSync(META_OUTPUT, JSON.stringify(filteredMeta, null, 2) + "\n");
+fs.writeFileSync(META_OUTPUT, `${JSON.stringify(filteredMeta, null, 2)}\n`);
 
 console.log(`✓ 已抽离 ${count} 个 SVG 到 ${OUTPUT_DIR}`);
 console.log(`✓ 已写出 ${Object.keys(filteredMeta).length} 条元数据到 ${META_OUTPUT}`);

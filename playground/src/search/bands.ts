@@ -5,10 +5,10 @@ export const BAND_FLOOR = 0.3;
 export const BAND_THRESHOLDS = [0.95, 0.9, 0.75, 0.5, BAND_FLOOR] as const;
 
 export interface Band {
-  label: string;
-  /** 该分段在已排序结果中的起始偏移 */
-  start: number;
-  count: number;
+	label: string
+	/** 该分段在已排序结果中的起始偏移 */
+	start: number
+	count: number
 }
 
 /**
@@ -16,14 +16,14 @@ export interface Band {
  * 低于最低分段的结果不返回。
  */
 export function splitBands(sorted: readonly number[], score: (position: number) => number): Band[] {
-  const bands: Band[] = [];
-  let cursor = 0;
-  for (const threshold of BAND_THRESHOLDS) {
-    const start = cursor;
-    while (cursor < sorted.length && score(sorted[cursor]) >= threshold) cursor++;
-    if (cursor > start) {
-      bands.push({ label: `>${Math.round(threshold * 100)}%`, start, count: cursor - start });
-    }
-  }
-  return bands;
+	const bands: Band[] = [];
+	let cursor = 0;
+	for (const threshold of BAND_THRESHOLDS) {
+		const start = cursor;
+		while (cursor < sorted.length && score(sorted[cursor]) >= threshold) cursor++;
+		if (cursor > start) {
+			bands.push({ label: `>${Math.round(threshold * 100)}%`, start, count: cursor - start });
+		}
+	}
+	return bands;
 }

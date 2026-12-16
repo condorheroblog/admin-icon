@@ -1,3 +1,7 @@
+minimumReleaseAgeExcludePrune: true
+trustPolicy: ignore-downgrades
+shellEmulator: true
+
 packages:
   - playground
 

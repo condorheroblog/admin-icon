@@ -8,8 +8,8 @@
  * 4. 生成 Iconify 所需的 metadata.json、chars.json、info.json
  */
 
-import type { IconifyInfo } from "@iconify/types";
 import type { IconSet, SVG } from "@iconify/tools";
+import type { IconifyInfo } from "@iconify/types";
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 
@@ -160,12 +160,12 @@ function writeIconifyFiles(iconSet: IconSet, names: string[]) {
 function syncExportsKeywords(withKeywords: boolean) {
 	const pkgPath = "./package.json";
 	const raw = fs.readFileSync(pkgPath, "utf-8");
-	const KEY = '"./keywords.json": "./dist/keywords.json"';
+	const KEY = "\"./keywords.json\": \"./dist/keywords.json\"";
 	const hasField = raw.includes(KEY);
 
 	if (withKeywords && !hasField) {
 		// 在 ./metadata.json 行后插入新行，沿用 tab 缩进
-		const anchor = '\t\t"./metadata.json": "./dist/metadata.json"';
+		const anchor = "\t\t\"./metadata.json\": \"./dist/metadata.json\"";
 		if (!raw.includes(anchor)) {
 			console.error(chalk.red("✗ 未找到 exports 锚点，跳过 keywords 导出同步"));
 			return;

@@ -1,42 +1,35 @@
 {
-  "name": "icon-playground",
-  "version": "0.0.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "vp dev",
-    "build": "vp build",
-    "preview": "vp preview",
-    "check": "vp check",
-    "test": "vp test",
-    "pwa:assets": "pwa-assets-generator --preset minimal-2023 public/icon.svg"
-  },
-  "dependencies": {
-    "@iconify/utils": "^3.1.8",
-    "fzf": "^0.5.2",
-    "gpu-icons-search": "^0.2.0",
-    "sketch-svg-match": "^0.1.0",
-    "vue": "^3.5.46",
-    "vue-i18n": "^11.5.0",
-    "vue-router": "^5.7.1"
-  },
-  "devDependencies": {
-    "@iconify/types": "^2.0.0",
-    "@types/node": "^26.6.6",
-    "@vite-pwa/assets-generator": "^2.0.0",
-    "@vitejs/plugin-vue": "^6.0.11",
-    "code-inspector-plugin": "^2.0.9",
-    "typescript": "~6.0.3",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
-    "vite-plugin-pwa": "^2.0.0",
-    "vite-plus": "^1.10.0",
-    "workbox-window": "^7.4.1"
-  },
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "11.21.0",
-      "onFail": "download"
-    }
-  }
+	"name": "icon-playground",
+	"type": "module",
+	"version": "0.0.0",
+	"private": true,
+	"scripts": {
+		"dev": "vp dev",
+		"build": "vp build",
+		"preview": "vp preview",
+		"check": "vp check",
+		"test": "vp test",
+		"pwa:assets": "pwa-assets-generator --preset minimal-2023 public/icon.svg"
+	},
+	"dependencies": {
+		"@iconify/utils": "^3.1.8",
+		"fzf": "^0.5.2",
+		"gpu-icons-search": "^0.2.0",
+		"sketch-svg-match": "^0.1.0",
+		"vue": "^3.5.46",
+		"vue-i18n": "^11.5.0",
+		"vue-router": "^5.7.1"
+	},
+	"devDependencies": {
+		"@iconify/types": "^2.0.0",
+		"@types/node": "^26.6.6",
+		"@vite-pwa/assets-generator": "^2.0.0",
+		"@vitejs/plugin-vue": "^6.0.11",
+		"code-inspector-plugin": "^2.0.9",
+		"typescript": "~6.0.3",
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+		"vite-plugin-pwa": "^2.0.0",
+		"vite-plus": "^1.10.0",
+		"workbox-window": "^7.4.1"
+	}
 }

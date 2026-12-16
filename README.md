@@ -3,7 +3,7 @@
 		<img alt="Admin-icon Logo" width="192" src="https://github.com/user-attachments/assets/82362d21-6ff8-4af3-9e6a-dd2ad2bf5a9e">
 	</a>
 	<br />
-	<h1>Admin Icon</h1>
+	<p>Admin Icon</p>
 	<br />
 </div>
 
@@ -47,12 +47,12 @@ pnpm --filter ./playground dev   # 启动本地预览站
 ### 方式 A：组件式引用（配合 unplugin-icons）
 
 ```tsx
-import { Home } from '~icons/<你的包名>/home';
+import { Home } from "~icons/<你的包名>/home";
 
 function App() {
-  return (
-    <Home style={{ fontSize: '2em', color: 'red' }} />
-  )
+	return (
+		<Home style={{ fontSize: "2em", color: "red" }} />
+	);
 }
 ```
 
