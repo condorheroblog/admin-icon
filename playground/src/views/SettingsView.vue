@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
+import { OVERLAY_DIRECTIONS, OVERLAY_MODES } from "../components/common/overlay";
 import {
   ICON_SIZE,
   type LocaleSetting,
@@ -19,12 +20,22 @@ const {
   setLocale,
   setIconSize,
   setShowNames,
+  setVirtualScroll,
+  setDetailMode,
+  setDetailDirection,
   setSketchAlgorithm,
   resetSettings,
 } = useSettings();
 
 const themes: ThemeSetting[] = ["light", "dark", "system"];
 const locales: LocaleSetting[] = ["auto", "zh-CN", "en"];
+
+const virtualScrollPros = [
+  "settings.virtualScrollPro1",
+  "settings.virtualScrollPro2",
+  "settings.virtualScrollPro3",
+];
+const virtualScrollCons = ["settings.virtualScrollCon1", "settings.virtualScrollCon2"];
 
 const themeLabel: Record<ThemeSetting, string> = {
   light: "settings.themeLight",
@@ -150,6 +161,50 @@ const cellHeight = computed(() => settings.iconSize + 24 + (settings.showNames ?
         </label>
       </div>
 
+      <div class="field">
+        <span class="field-label">{{ t("settings.virtualScroll") }}</span>
+        <label class="toggle">
+          <input
+            type="checkbox"
+            :checked="settings.virtualScroll"
+            @change="setVirtualScroll(($event.target as HTMLInputElement).checked)"
+          />
+          <span>{{ t("settings.virtualScrollHint") }}</span>
+        </label>
+      </div>
+
+      <div class="notice" :class="{ enabled: settings.virtualScroll }">
+        <p class="notice-title">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v5M12 16h.01" />
+          </svg>
+          <span>{{ t("settings.virtualScrollNotice") }}</span>
+        </p>
+        <div class="notice-cols">
+          <div class="notice-col is-pro">
+            <span class="notice-head">{{ t("settings.virtualScrollPros") }}</span>
+            <ul>
+              <li v-for="key in virtualScrollPros" :key="key">{{ t(key) }}</li>
+            </ul>
+          </div>
+          <div class="notice-col is-con">
+            <span class="notice-head">{{ t("settings.virtualScrollCons") }}</span>
+            <ul>
+              <li v-for="key in virtualScrollCons" :key="key">{{ t(key) }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       <div class="preview-box">
         <div
           v-if="preview"
@@ -165,6 +220,42 @@ const cellHeight = computed(() => settings.iconSize + 24 + (settings.showNames ?
             v-html="preview.svg"
           />
           <span v-if="settings.showNames" class="preview-name mono">{{ preview.name }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>{{ t("settings.detail.title") }}</h2>
+
+      <div class="field">
+        <span class="field-label">{{ t("settings.detail.mode") }}</span>
+        <div class="options">
+          <button
+            v-for="mode in OVERLAY_MODES"
+            :key="mode"
+            type="button"
+            class="option"
+            :class="{ active: settings.detailMode === mode }"
+            @click="setDetailMode(mode)"
+          >
+            {{ t(`settings.detail.modes.${mode}`) }}
+          </button>
+        </div>
+      </div>
+
+      <div v-if="settings.detailMode === 'drawer'" class="field">
+        <span class="field-label">{{ t("settings.detail.direction") }}</span>
+        <div class="options">
+          <button
+            v-for="direction in OVERLAY_DIRECTIONS"
+            :key="direction"
+            type="button"
+            class="option"
+            :class="{ active: settings.detailDirection === direction }"
+            @click="setDetailDirection(direction)"
+          >
+            {{ t(`settings.detail.directions.${direction}`) }}
+          </button>
         </div>
       </div>
     </section>
@@ -332,6 +423,71 @@ const cellHeight = computed(() => settings.iconSize + 24 + (settings.showNames ?
   font-size: 12px;
 }
 
+/* 虚拟滚动利弊说明：开启后整块高亮，避免用户没看到影响就打开 */
+.notice {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+}
+
+.notice.enabled {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg));
+}
+
+.notice-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.notice-title svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+.notice-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.notice-col {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.notice-head {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.notice-col.is-pro .notice-head {
+  color: var(--success);
+}
+
+.notice-col.is-con .notice-head {
+  color: var(--danger);
+}
+
+.notice-col ul {
+  margin: 0;
+  padding-left: 16px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 /* 固定尺寸的预览区：图标尺寸变化只影响预览区内部，不挤压其他布局 */
 .preview-box {
   display: flex;
@@ -438,6 +594,10 @@ const cellHeight = computed(() => settings.iconSize + 24 + (settings.showNames ?
   .field {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
+  }
+
+  .notice-cols {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .algorithms {

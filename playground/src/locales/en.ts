@@ -31,23 +31,13 @@ export default {
   },
   toolbar: {
     sort: "Sort",
-    related: "Related",
-    relatedTip: "Group similar icons together (vs. the default anchor)",
-    relatedHelpTitle: "Relevance Sort Info",
-    relatedHelpNoSearch:
-      "Grouped by visual similarity: clustered against the anchor icon, sorted by name within each cluster",
-    relatedHelpSearch: "Sorted by relevance score descending; only scores ≥ 30% are shown.",
-    relatedHelpTop: "Top relevance: {score}% ({name})",
-    relatedHelpAnchorSketch: "Anchor: current sketch",
-    relatedHelpAnchorIcon: "Anchor: {name}",
-    relatedHelpAnchorNone: "Anchor: none set",
     nameAsc: "Name A → Z",
     nameDesc: "Name Z → A",
     nameAscShort: "A→Z",
     nameDescShort: "Z→A",
     anchor: "Anchor",
     anchorSketch: "Sketch",
-    unpin: "Unpin",
+    unpin: "Clear anchor",
     indexIdle: "Index not built",
     indexBuilding: "Building index {percent}%",
     indexReady: "Index ready",
@@ -66,6 +56,7 @@ export default {
     textScore: "Text",
     visualScore: "Visual",
     predictedFrom: "predicted from {from}",
+    copyHint: "Click to copy",
   },
   sketch: {
     collapse: "Collapse canvas",
@@ -92,6 +83,27 @@ export default {
     iconSize: "Icon size",
     showNames: "Show names",
     showNamesHint: "Show full names under icons (grid cells grow)",
+    virtualScroll: "Virtual scrolling",
+    virtualScrollHint: "Only render icons near the viewport (off by default)",
+    virtualScrollNotice: "Know the impact of virtual scrolling before enabling it",
+    virtualScrollPros: "Pros",
+    virtualScrollPro1:
+      "Only renders icons near the viewport, so far fewer DOM nodes and smoother scrolling",
+    virtualScrollPro2:
+      "Lower memory usage and faster first paint; the more icons, the bigger the gain",
+    virtualScrollPro3: "Faster response when changing search terms or filters",
+    virtualScrollCons: "Cons",
+    virtualScrollCon1:
+      "Icons outside the viewport are not rendered, so the browser's find-in-page (Ctrl/⌘ + F) cannot jump to them",
+    virtualScrollCon2:
+      "An icon only appears once you scroll near it, so full-page screenshots or exports may miss icons",
+    detail: {
+      title: "Icon details",
+      mode: "Open as",
+      modes: { dialog: "Dialog", drawer: "Drawer" },
+      direction: "Drawer position",
+      directions: { top: "Top", right: "Right", bottom: "Bottom", left: "Left" },
+    },
     matcher: {
       title: "Draw-to-Search",
       hybrid:
@@ -108,6 +120,35 @@ export default {
     },
     reset: "Reset",
     resetAction: "Restore default settings",
+  },
+  detail: {
+    title: "Icon details",
+    quickSettings: "Quick settings",
+    colorTheme: "Follow theme",
+    colorCustom: "Custom color",
+    colorPlaceholder: "#RRGGBB",
+    copy: "Copy",
+    categoryVariant: "Category and variant",
+    categoryVariantHint:
+      "Click to close the panel and activate this icon's category and variant filters in the grid",
+    noCategoryVariant: "This icon has no category or variant",
+    downloadSvg: "Download SVG",
+    downloadPng: "Download PNG",
+    copyLink: "Copy share link",
+  },
+  message: {
+    close: "Dismiss message",
+    copyFailed: "Copy failed, please copy manually",
+    copiedCode: "Copied · icon code: {name}",
+    copiedLabel: "Copied · icon name: {label} ({name})",
+    copiedName: "Copied · icon name: {text}",
+    copiedLink: "Copied · share link: {name}",
+    downloadSvg: "SVG download started: {name}",
+    downloadPng: "PNG download started: {name}",
+    downloadFailed: "Export failed, please retry",
+  },
+  common: {
+    close: "Close",
   },
   pwa: {
     update: "New version available",

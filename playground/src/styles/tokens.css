@@ -11,8 +11,12 @@
   --related-medium: color-mix(in srgb, var(--accent) 60%, transparent);
   --related-weak: color-mix(in srgb, var(--accent) 30%, transparent);
 
-  /* 基准（被钉住的图标）：薄荷绿同色系，与 accent 蓝 / related 高亮拉开距离 */
+  /* URL 基准图标（激活态）：薄荷绿同色系，与 accent 蓝 / related 高亮拉开距离 */
   --anchor: #3d9a7e;
+
+  /* 成功 / 警示：message 与设置页说明共用 */
+  --success: #2f9e74;
+  --danger: #e5484d;
 
   /* 文字搜索命中高亮：薄薄的奶油黄底（荧光笔感），文字保持原色 */
   --search-highlight-bg: #fff3bf;
@@ -34,5 +38,7 @@
   --muted: #9aa4b2;
   --accent: #5b9bff;
   --anchor: #4db89a;
+  --success: #4db89a;
+  --danger: #f87171;
   --search-highlight-bg: #4a3d16;
 }

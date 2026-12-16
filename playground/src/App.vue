@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import EmptyState from "./components/EmptyState.vue";
 import ReloadPrompt from "./components/ReloadPrompt.vue";
 import TopBar from "./components/TopBar.vue";
+import AppMessage from "./components/common/AppMessage.vue";
 import { useSettings } from "./composables/useSettings";
 import { useTheme } from "./composables/useTheme";
 import { type Catalog, useCatalog } from "./data/catalog";
@@ -44,6 +45,7 @@ onMounted(async () => {
     </main>
     <RouterView v-else />
     <ReloadPrompt />
+    <AppMessage />
   </div>
 </template>
 

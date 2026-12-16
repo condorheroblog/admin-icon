@@ -25,11 +25,18 @@ const props = defineProps<{
   textScores: Float32Array | null;
   visualScores: Float32Array | null;
   predictedFrom: Map<string, string>;
-  /** 用户钉住作为基准的图标名；该图标常显激活态 */
-  pinnedName: string | null;
+  /** 是否启用虚拟滚动；关闭时渲染全部图标，浏览器页内搜索才能跳转到任意图标 */
+  virtual: boolean;
+  /** URL 基准图标名；该图标常显激活态 */
+  baseName: string | null;
 }>();
 
-const emit = defineEmits<{ hover: [index: number]; leave: []; select: [index: number] }>();
+const emit = defineEmits<{
+  hover: [index: number];
+  leave: [];
+  select: [index: number];
+  copy: [index: number, kind: "label" | "name"];
+}>();
 
 // 名称宽度按实际等宽字体测量并缓存
 const NAME_FONT_SIZE = 11;
@@ -81,13 +88,21 @@ const cellHeight = computed(() => {
   return props.iconSize + 24 + (hasLabel.value ? NAME_BLOCK_TWO_LINES : NAME_BLOCK);
 });
 
-const { container, layout, range } = useVirtualGrid({
+const {
+  container,
+  layout,
+  range: visibleRange,
+} = useVirtualGrid({
   blocks: toRef(props, "blocks"),
   cellWidth,
   cellHeight,
   gap: GAP,
   headerHeight: HEADER_HEIGHT,
 });
+
+const range = computed(() =>
+  props.virtual ? visibleRange.value : { start: 0, end: layout.value.rows.length },
+);
 
 const rendered = computed(() => {
   const cells: { index: number; x: number; y: number }[] = [];
@@ -151,7 +166,7 @@ const rendered = computed(() => {
       :text-score="textScores ? textScores[item.index] : null"
       :visual-score="visualScores ? visualScores[item.index] : null"
       :predicted-from="predictedFrom.get(entries[item.index].name)"
-      :pinned="pinnedName !== null && entries[item.index].name === pinnedName"
+      :active="baseName !== null && entries[item.index].name === baseName"
       :style="{
         transform: `translate(${item.x}px, ${item.y}px)`,
         width: `${cellWidth}px`,
@@ -159,6 +174,7 @@ const rendered = computed(() => {
       }"
       @enter="emit('hover', $event)"
       @select="emit('select', $event)"
+      @copy="(kind) => emit('copy', item.index, kind)"
     />
   </div>
 </template>

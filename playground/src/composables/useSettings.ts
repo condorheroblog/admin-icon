@@ -1,5 +1,7 @@
 import type { SketchAlgorithm } from "sketch-svg-match";
 import { reactive, watch } from "vue";
+import type { OverlayDirection, OverlayMode } from "../components/common/overlay";
+import { OVERLAY_DIRECTIONS, OVERLAY_MODES } from "../components/common/overlay";
 
 export const ICON_SIZE = { min: 16, max: 128, step: 4, default: 24 } as const;
 
@@ -22,6 +24,12 @@ export interface Settings {
   iconSize: number;
   /** 网格中是否在图标下方常显名称 */
   showNames: boolean;
+  /** 网格是否启用虚拟滚动；默认关闭，保证浏览器页内搜索能跳转到任意图标 */
+  virtualScroll: boolean;
+  /** 图标详情的打开方式 */
+  detailMode: OverlayMode;
+  /** 详情以抽屉打开时的贴边方向 */
+  detailDirection: OverlayDirection;
   sketchAlgorithm: SketchAlgorithm;
 }
 
@@ -42,6 +50,9 @@ export const DEFAULT_SETTINGS: Settings = {
   locale: "auto",
   iconSize: ICON_SIZE.default,
   showNames: false,
+  virtualScroll: false,
+  detailMode: "dialog",
+  detailDirection: "bottom",
   sketchAlgorithm: "hybrid",
 };
 
@@ -63,6 +74,16 @@ export function sanitizeSettings(raw: unknown): Settings {
         ? clampIconSize(value.iconSize)
         : DEFAULT_SETTINGS.iconSize,
     showNames: typeof value.showNames === "boolean" ? value.showNames : DEFAULT_SETTINGS.showNames,
+    virtualScroll:
+      typeof value.virtualScroll === "boolean"
+        ? value.virtualScroll
+        : DEFAULT_SETTINGS.virtualScroll,
+    detailMode: OVERLAY_MODES.includes(value.detailMode as OverlayMode)
+      ? (value.detailMode as OverlayMode)
+      : DEFAULT_SETTINGS.detailMode,
+    detailDirection: OVERLAY_DIRECTIONS.includes(value.detailDirection as OverlayDirection)
+      ? (value.detailDirection as OverlayDirection)
+      : DEFAULT_SETTINGS.detailDirection,
     sketchAlgorithm: SKETCH_ALGORITHMS.includes(value.sketchAlgorithm as SketchAlgorithm)
       ? (value.sketchAlgorithm as SketchAlgorithm)
       : DEFAULT_SETTINGS.sketchAlgorithm,
@@ -104,6 +125,18 @@ export function useSettings() {
     settings.showNames = show;
   }
 
+  function setVirtualScroll(enabled: boolean) {
+    settings.virtualScroll = enabled;
+  }
+
+  function setDetailMode(mode: OverlayMode) {
+    settings.detailMode = mode;
+  }
+
+  function setDetailDirection(direction: OverlayDirection) {
+    settings.detailDirection = direction;
+  }
+
   function setSketchAlgorithm(algorithm: SketchAlgorithm) {
     settings.sketchAlgorithm = algorithm;
   }
@@ -118,6 +151,9 @@ export function useSettings() {
     setLocale,
     setIconSize,
     setShowNames,
+    setVirtualScroll,
+    setDetailMode,
+    setDetailDirection,
     setSketchAlgorithm,
     resetSettings,
   };

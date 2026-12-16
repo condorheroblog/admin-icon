@@ -19,11 +19,16 @@ const props = defineProps<{
   textScore: number | null;
   visualScore: number | null;
   predictedFrom?: string;
-  /** 该图标被钉住为基准：常显激活描边 */
-  pinned: boolean;
+  /** URL 基准图标：常显激活描边 */
+  active: boolean;
 }>();
 
-const emit = defineEmits<{ enter: [index: number]; select: [index: number] }>();
+const emit = defineEmits<{
+  enter: [index: number];
+  select: [index: number];
+  /** 复制图标下方的文字：label = 中文名，name = code */
+  copy: [kind: "label" | "name"];
+}>();
 
 const { t } = useI18n();
 
@@ -37,7 +42,7 @@ const labelSegments = computed(() =>
   <button
     type="button"
     class="icon-cell"
-    :class="[related ? `related-${related.tier}` : '', { hovered, 'with-name': showName, pinned }]"
+    :class="[related ? `related-${related.tier}` : '', { hovered, 'with-name': showName, active }]"
     :aria-label="entry.name"
     @pointerenter="emit('enter', index)"
     @click="emit('select', index)"
@@ -47,13 +52,18 @@ const labelSegments = computed(() =>
     <span v-if="related" class="badge mono">{{ formatPercent(related.score) }}</span>
 
     <span v-if="showName" class="name mono">
-      <span v-if="entry.label" class="name-label">
+      <span
+        v-if="entry.label"
+        class="name-label"
+        :title="t('grid.copyHint')"
+        @click.stop="emit('copy', 'label')"
+      >
         <template v-for="(segment, position) in labelSegments" :key="position">
           <mark v-if="segment.match">{{ segment.text }}</mark>
           <template v-else>{{ segment.text }}</template>
         </template>
       </span>
-      <span class="name-code">
+      <span class="name-code" :title="t('grid.copyHint')" @click.stop="emit('copy', 'name')">
         <template v-for="(segment, position) in segments" :key="position">
           <mark v-if="segment.match">{{ segment.text }}</mark>
           <template v-else>{{ segment.text }}</template>
@@ -63,12 +73,7 @@ const labelSegments = computed(() =>
 
     <span v-if="hovered" class="tip">
       <span v-if="entry.label" class="tip-label">{{ entry.label }}</span>
-      <span class="tip-name mono">
-        <template v-for="(segment, position) in segments" :key="position">
-          <mark v-if="segment.match">{{ segment.text }}</mark>
-          <template v-else>{{ segment.text }}</template>
-        </template>
-      </span>
+      <span class="tip-name mono">{{ entry.name }}</span>
       <template v-if="searching">
         <span v-if="textScore !== null"
           >{{ t("grid.textScore") }} {{ formatPercent(textScore) }}</span
@@ -112,25 +117,25 @@ const labelSegments = computed(() =>
   z-index: 10;
 }
 
-/* 钉住为基准：浅淡同色系卡片，参考"General"选中态风格。
+/* URL 基准图标：浅淡同色系卡片，参考"General"选中态风格。
    用淡色底 + 同色系细描边 + 中色图标，轻盈但能识别，不喧宾夺主。 */
-.icon-cell.pinned {
+.icon-cell.active {
   border: 1px solid color-mix(in srgb, var(--anchor) 45%, transparent);
   background: color-mix(in srgb, var(--anchor) 10%, transparent);
   color: var(--anchor);
 }
 
-/* pinned 状态下的名称：同色系中色，不抢图标 */
-.icon-cell.pinned .name {
+/* 激活状态下的名称：同色系中色，不抢图标 */
+.icon-cell.active .name {
   color: var(--anchor);
 }
 
-.icon-cell.pinned .name mark {
+.icon-cell.active .name mark {
   background: color-mix(in srgb, var(--anchor) 20%, transparent);
   color: var(--anchor);
 }
 
-.icon-cell.pinned .badge {
+.icon-cell.active .badge {
   color: var(--anchor);
 }
 
@@ -161,12 +166,19 @@ const labelSegments = computed(() =>
   pointer-events: none;
 }
 
-/* 中文名在上（主显示），code 在下（次要）；各自单行截断 */
+/* 中文名在上（主显示），code 在下（次要）；各自单行截断，点击即复制 */
 .name-label,
 .name-code {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+  pointer-events: auto;
+  cursor: copy;
+}
+
+.name-label:hover,
+.name-code:hover {
+  color: var(--accent);
 }
 
 .name-label {
@@ -179,8 +191,7 @@ const labelSegments = computed(() =>
   color: var(--muted);
 }
 
-.name mark,
-.tip mark {
+.name mark {
   background: var(--search-highlight-bg);
   color: inherit;
   border-radius: 2px;

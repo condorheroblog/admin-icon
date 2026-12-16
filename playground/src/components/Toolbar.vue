@@ -3,22 +3,19 @@ import { useI18n } from "vue-i18n";
 
 defineProps<{
   /** 排序方式；仅无搜索时生效，搜索时固定按相关度 */
-  sort: "related" | "nameAsc" | "nameDesc";
-  /** 搜索中（有输入或有笔画）：排序控件隐藏 */
+  sort: "nameAsc" | "nameDesc";
+  /** 搜索中（有输入、有笔画或有基准图标）：排序控件隐藏 */
   searching: boolean;
-  /** none：没有搜索且未固定基准，基准为空 */
-  anchorKind: "none" | "sketch" | "icon";
-  anchorName: string;
-  anchorPinned: boolean;
-  anchorSvg: string | null;
+  /** none：没有搜索且没有基准图标 */
+  baseKind: "none" | "sketch" | "icon";
+  baseName: string;
+  baseSvg: string | null;
   predictedWords: string[];
   status: string;
-  /** 相关度提示：搜索时展示最高分信息；无搜索时为 null */
-  relatedInfo: { score: number; name: string } | null;
 }>();
 
 const emit = defineEmits<{
-  "update:sort": [value: "related" | "nameAsc" | "nameDesc"];
+  "update:sort": [value: "nameAsc" | "nameDesc"];
   unpin: [];
 }>();
 
@@ -27,33 +24,10 @@ const { t } = useI18n();
 
 <template>
   <div class="toolbar">
-    <!-- 无搜索：三选一排序；搜索中隐藏，固定按相关度分段 -->
+    <!-- 无搜索：名称排序；搜索中隐藏，固定按相关度分段 -->
     <div v-if="!searching" class="sort">
       <span class="label">{{ t("toolbar.sort") }}</span>
       <div class="segmented" role="group" :aria-label="t('toolbar.sort')">
-        <button
-          type="button"
-          :class="{ active: sort === 'related' }"
-          :aria-pressed="sort === 'related'"
-          @click="emit('update:sort', 'related')"
-        >
-          {{ t("toolbar.related") }}
-          <span class="related-help" @click.stop>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-              <line x1="12" y1="17.5" x2="12.01" y2="17.5" />
-            </svg>
-          </span>
-        </button>
         <button
           type="button"
           :class="{ active: sort === 'nameAsc' }"
@@ -73,36 +47,17 @@ const { t } = useI18n();
           {{ t("toolbar.nameDescShort") }}
         </button>
       </div>
-      <div class="help-pop" role="tooltip">
-        <div class="help-title">{{ t("toolbar.relatedHelpTitle") }}</div>
-        <p v-if="searching">
-          {{ t("toolbar.relatedHelpSearch") }}
-        </p>
-        <p v-else>
-          {{ t("toolbar.relatedHelpNoSearch") }}
-        </p>
-        <p v-if="searching && relatedInfo" class="help-top">
-          {{ t("toolbar.relatedHelpTop", { score: relatedInfo.score, name: relatedInfo.name }) }}
-        </p>
-        <p v-if="anchorKind !== 'none'" class="help-anchor">
-          <template v-if="anchorKind === 'sketch'">{{
-            t("toolbar.relatedHelpAnchorSketch")
-          }}</template>
-          <template v-else>{{ t("toolbar.relatedHelpAnchorIcon", { name: anchorName }) }}</template>
-        </p>
-      </div>
     </div>
 
-    <span v-if="anchorKind !== 'none'" class="anchor">
+    <span v-if="baseKind !== 'none'" class="anchor">
       <span class="label">{{ t("toolbar.anchor") }}</span>
-      <span v-if="anchorKind === 'sketch'" class="anchor-chip is-sketch">
+      <span v-if="baseKind === 'sketch'" class="anchor-chip is-sketch">
         {{ t("toolbar.anchorSketch") }}
       </span>
       <span v-else class="anchor-chip">
-        <span v-if="anchorSvg" class="anchor-icon" v-html="anchorSvg" />
-        <span class="anchor-name mono">{{ anchorName }}</span>
+        <span v-if="baseSvg" class="anchor-icon" v-html="baseSvg" />
+        <span class="anchor-name mono">{{ baseName }}</span>
         <button
-          v-if="anchorPinned"
           type="button"
           class="unpin"
           :title="t('toolbar.unpin')"
@@ -153,7 +108,7 @@ const { t } = useI18n();
   gap: 8px;
 }
 
-/* 联排按钮：三个选项连在一起 */
+/* 联排按钮：两个选项连在一起 */
 .segmented {
   display: inline-flex;
   border: 1px solid var(--border);
@@ -184,75 +139,6 @@ const { t } = useI18n();
 .segmented button.active {
   background: var(--surface-hover);
   color: var(--fg);
-}
-
-/* "相关度" 后面的内联问号 SVG */
-.related-help {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 4px;
-  vertical-align: middle;
-  opacity: 0.45;
-  transition: opacity 0.15s;
-}
-
-.related-help:hover {
-  opacity: 1;
-}
-
-.related-help svg {
-  width: 12px;
-  height: 12px;
-  display: block;
-}
-
-/* 悬浮提示：挂在 .sort 容器上 */
-.sort {
-  position: relative;
-}
-
-.help-pop {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  z-index: 100;
-  min-width: 220px;
-  max-width: 300px;
-  padding: 10px 12px;
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--fg);
-}
-
-/* 只有悬浮到 ? 图标上才显示提示；tooltip 自身可继续悬浮 */
-.sort:has(.related-help:hover) .help-pop,
-.help-pop:hover {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.help-pop p {
-  margin: 4px 0;
-}
-
-.help-title {
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-
-.help-top {
-  color: var(--accent);
-}
-
-.help-anchor {
-  color: var(--muted);
 }
 
 .anchor-chip {

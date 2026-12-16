@@ -7,10 +7,12 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import EmptyState from "../components/EmptyState.vue";
 import FilterRail from "../components/FilterRail.vue";
+import IconDetail from "../components/IconDetail.vue";
 import IconGrid from "../components/IconGrid.vue";
 import SearchBar from "../components/SearchBar.vue";
 import SketchPanel from "../components/SketchPanel.vue";
 import Toolbar from "../components/Toolbar.vue";
+import { useMessage } from "../composables/useMessage";
 import { useSettings } from "../composables/useSettings";
 import type { GridBlock } from "../composables/useVirtualGrid";
 import { type Catalog, useCatalog } from "../data/catalog";
@@ -20,7 +22,6 @@ import { predictWords } from "../search/predict";
 import { combineScores } from "../search/score";
 import { createTextSearch, type IconMatch, type TextSearch, toScoreArray } from "../search/text";
 import { getSketchIndex } from "../sketch";
-import { clusterIcons, type Cluster } from "../sketch/cluster";
 import { eraseStrokes } from "../sketch/eraser";
 import {
   RELATED_LIMIT,
@@ -29,6 +30,7 @@ import {
   scoreAll,
   tierOf,
 } from "../sketch/score";
+import { copyText } from "../utils/clipboard";
 
 const SEARCH_DEBOUNCE = 200;
 const HOVER_DEBOUNCE = 90;
@@ -41,6 +43,7 @@ const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
 const { settings } = useSettings();
+const message = useMessage();
 
 const numberFormat = new Intl.NumberFormat("en-US");
 
@@ -63,9 +66,12 @@ const filters = reactive({ categories: [] as string[], variants: [] as string[] 
 const categorySets = new Map<string, Set<number>>();
 const variantSets = new Map<string, Set<number>>();
 
-// 排序与基准：三选一（默认相关度）只在无搜索时生效；搜索时固定按相关度分段
-const sort = ref<"related" | "nameAsc" | "nameDesc">("related");
-const pinned = ref<string | null>(null);
+// 排序：无搜索时按名称排序（默认 A→Z）；搜索时固定按相关度分段
+const sort = ref<"nameAsc" | "nameDesc">("nameAsc");
+// URL 的 icon 参数：作为视觉搜索的基准图标（分享链接用）
+const baseName = ref<string | null>(null);
+// 详情面板展示的图标（catalog 下标）；null 表示关闭
+const detailIndex = ref<number | null>(null);
 
 // 视觉能力
 const strokes = shallowRef<Stroke[]>([]);
@@ -76,9 +82,6 @@ const indexStatus = ref<"idle" | "building" | "ready" | "error">("idle");
 const progress = ref(0);
 const visualScores = shallowRef<Float32Array | null>(null);
 const matchMs = ref<number | null>(null);
-
-// 无搜索相关度排序：贪心聚类结果（按簇大小降序），切算法时重算
-const clusters = shallowRef<Cluster[] | null>(null);
 
 // 悬浮相似高亮
 const hoverIndex = ref<number | null>(null);
@@ -149,15 +152,25 @@ const variantCounts = computed(() => countBy(variantSets, categoryFilter.value))
 const allCategoryCount = computed(() => countTotal(variantFilter.value));
 const allVariantCount = computed(() => countTotal(categoryFilter.value));
 
-/** 文字查询或草图任一存在即处于搜索状态 */
-const searching = computed(() => hasQuery.value || strokes.value.length > 0);
+/** URL 基准图标在目录中的下标；未设置或名称无效时为 null */
+const basePosition = computed(() => {
+  const cat = catalog.value;
+  const name = baseName.value;
+  if (!cat || !name) return null;
+  return cat.indexByName.get(name) ?? null;
+});
+
+/** 文字查询、草图或基准图标任一存在即处于搜索状态 */
+const searching = computed(
+  () => hasQuery.value || strokes.value.length > 0 || basePosition.value !== null,
+);
 
 /**
  * 相关度打分：仅在搜索时计算。
  * - 文字搜索：纯文字分（不掺视觉分，语义可解释）
  * - 草图搜索：纯视觉分
  * - 两者同时存在时：文字优先融合（见搜索结果路径）
- * 无搜索时无意义（相关度排序走贪心聚类，不依赖这个分数）。
+ * 无搜索时无意义（无搜索按名称排序，不依赖这个分数）。
  */
 const relevance = computed<((position: number) => number) | null>(() => {
   if (!searching.value) return null;
@@ -192,40 +205,9 @@ const results = computed<{ order: number[]; blocks: GridBlock[] }>(() => {
 
   const score = relevance.value;
   if (!score) {
-    // 无搜索
-    if (sort.value === "nameDesc") {
-      out.reverse();
-      return flat(out);
-    }
-    if (sort.value === "nameAsc") return flat(out);
-
-    // 相关度：贪心聚类（簇按大小降序），每簇一个 block
-    const clusterList = clusters.value;
-    if (!clusterList) return flat(out); // 聚类未就绪时退回字母序，避免空白
-    const inSet = new Set(out);
-    const order: number[] = [];
-    const blocks: GridBlock[] = [];
-    for (const cluster of clusterList) {
-      // canonical 下标 → catalog 下标[]（别名共享视觉分）
-      const positions: number[] = [];
-      for (const member of cluster.members) {
-        const id = cat.indexSource[member]?.id;
-        if (!id) continue;
-        for (const position of cat.canonicalIndex.get(id) ?? []) {
-          if (inSet.has(position)) positions.push(position);
-        }
-      }
-      if (!positions.length) continue;
-      // 簇内按字母序，视觉同族里保持稳定可读
-      positions.sort((a, b) => a - b);
-      blocks.push({
-        key: `cluster-${cluster.seed}`,
-        label: cat.indexSource[cluster.seed]?.id ?? "",
-        count: positions.length,
-      });
-      order.push(...positions);
-    }
-    return { order, blocks };
+    // 无搜索：目录本身按名称码点升序，Z→A 直接反转
+    if (sort.value === "nameDesc") out.reverse();
+    return flat(out);
   }
 
   // 搜索时只展示达到最低分段（>30%）的结果；名称排序不参与，固定按相关度
@@ -246,25 +228,14 @@ const results = computed<{ order: number[]; blocks: GridBlock[] }>(() => {
 const ordered = computed(() => results.value.order);
 const blocks = computed(() => results.value.blocks);
 
-/**
- * 基准优先级：草图 > 用户钉住的图标 > 无。
- * 文字搜索不再使用基准（默认基准已移除），避免无关图标噪声污染文字分；
- * 草图搜索的基准就是画笔本身，是核心功能。
- */
-const anchor = computed(() => {
+/** 基准优先级：草图 > URL 基准图标 > 无 */
+const base = computed(() => {
   const cat = catalog.value;
-  if (strokes.value.length) return { kind: "sketch" as const, name: "", pinned: false };
-  if (pinned.value && cat?.indexByName.has(pinned.value)) {
-    return { kind: "icon" as const, name: pinned.value, pinned: true };
-  }
-  return { kind: "none" as const, name: "", pinned: false };
-});
-
-const anchorSvg = computed(() => {
-  const cat = catalog.value;
-  if (!cat || anchor.value.kind !== "icon") return null;
-  const position = cat.indexByName.get(anchor.value.name);
-  return position === undefined ? null : cat.entries[position].svg;
+  if (strokes.value.length) return { kind: "sketch" as const, name: "", svg: null };
+  const position = basePosition.value;
+  if (!cat || position === null) return { kind: "none" as const, name: "", svg: null };
+  const entry = cat.entries[position];
+  return { kind: "icon" as const, name: entry.name, svg: entry.svg };
 });
 
 const highlightTerms = computed(() => {
@@ -302,19 +273,6 @@ const statusText = computed(() => {
     count: numberFormat.format(ordered.value.length),
     ms: matchMs.value.toFixed(1),
   });
-});
-
-/** 相关度排序提示信息：用于 Toolbar 问号悬浮层 */
-const relatedInfo = computed(() => {
-  const score = relevance.value;
-  if (!score || ordered.value.length === 0) return null;
-  const topPosition = ordered.value[0];
-  const topScore = score(topPosition);
-  const topName = catalog.value?.entries[topPosition].name ?? "";
-  return {
-    score: Math.round(topScore * 100),
-    name: topName,
-  };
 });
 
 /** 画板状态行：图标数 · 最近一次匹配耗时 */
@@ -422,12 +380,6 @@ async function ensureIndex() {
     index.value = built;
     indexStatus.value = "ready";
     progress.value = 1;
-    // 聚类是纯主线程计算（dhash 约 50ms，hybrid 约 200-400ms），异步切到下一拍避免阻塞索引就绪回调
-    clusters.value = null;
-    window.setTimeout(() => {
-      if (token !== buildToken) return;
-      clusters.value = clusterIcons(built);
-    }, 0);
   } catch (cause) {
     if (token !== buildToken) return;
     indexStatus.value = "error";
@@ -438,23 +390,21 @@ async function ensureIndex() {
 function recomputeVisual() {
   const cat = catalog.value;
   const built = index.value;
-  if (!cat || !built || anchor.value.kind === "none") {
+  if (!cat || !built) {
     visualScores.value = null;
     return;
   }
 
   let prepared: PreparedQuery | null = null;
-  if (anchor.value.kind === "sketch") {
+  const position = basePosition.value;
+  if (base.value.kind === "sketch") {
     prepared = prepareQuery(strokes.value, { algorithm: built.algorithm });
-  } else {
-    const position = cat.indexByName.get(anchor.value.name);
-    if (position !== undefined) {
-      // 直接复用索引中该图标的向量，零光栅化
-      prepared = prepareQuery(
-        { index: built, id: cat.entries[position].canonical },
-        { algorithm: built.algorithm },
-      );
-    }
+  } else if (base.value.kind === "icon" && position !== null) {
+    // 直接复用索引中该图标的向量，零光栅化
+    prepared = prepareQuery(
+      { index: built, id: cat.entries[position].canonical },
+      { algorithm: built.algorithm },
+    );
   }
   if (!prepared) {
     visualScores.value = null;
@@ -472,8 +422,8 @@ function recomputeVisual() {
   visualScores.value = out;
 }
 
-// 基准随 索引 / 固定基准 / 是否有文字查询 变化
-watch([index, pinned, hasQuery], () => {
+// 基准随 索引 / URL 基准图标 变化重新打分
+watch([index, baseName], () => {
   requestMatch("commit");
 });
 
@@ -618,11 +568,39 @@ watch(
   },
 );
 
+/** 点击图标：打开详情面板 */
 function onSelect(catalogIndex: number) {
-  const name = catalog.value?.entries[catalogIndex].name;
-  if (!name) return;
-  // 再次点击同一图标 → 取消钉住；点击其他图标 → 改钉新基准
-  pinned.value = pinned.value === name ? null : name;
+  detailIndex.value = catalogIndex;
+}
+
+const detailEntry = computed(() => {
+  const cat = catalog.value;
+  if (!cat || detailIndex.value === null) return null;
+  return cat.entries[detailIndex.value] ?? null;
+});
+
+/** 点击图标下方的名称 / code：直接复制并提示复制的是哪个图标 */
+async function onCopy(catalogIndex: number, kind: "label" | "name") {
+  const entry = catalog.value?.entries[catalogIndex];
+  const text = kind === "label" ? entry?.label : entry?.name;
+  if (!entry || !text) return;
+  const copied = await copyText(text);
+  if (!copied) {
+    message.error(t("message.copyFailed"));
+    return;
+  }
+  message.success(
+    kind === "label"
+      ? t("message.copiedLabel", { label: text, name: entry.name })
+      : t("message.copiedCode", { name: entry.name }),
+  );
+}
+
+/** 详情面板点击"分类和变体"：关闭面板，并在网格中激活该图标的分类与变体筛选 */
+function onDetailFilter(categories: string[], variants: string[]) {
+  detailIndex.value = null;
+  filters.categories = categories.filter((name) => categorySets.has(name));
+  filters.variants = variants.filter((label) => variantSets.has(label));
 }
 
 // ───────────────────────── 画板 ─────────────────────────
@@ -730,13 +708,12 @@ function applyRouteQuery() {
   const nextVariants = parseList(params.variant).filter((label) => variantSets.has(label));
   if (filters.variants.join(",") !== nextVariants.join(",")) filters.variants = nextVariants;
 
-  const nextSort =
-    params.sort === "nameAsc" || params.sort === "nameDesc" ? params.sort : "related";
+  const nextSort = params.sort === "nameDesc" ? "nameDesc" : "nameAsc";
   if (sort.value !== nextSort) sort.value = nextSort;
 
-  const nextPinned =
-    typeof params.anchor === "string" && cat.indexByName.has(params.anchor) ? params.anchor : null;
-  if (pinned.value !== nextPinned) pinned.value = nextPinned;
+  const nextBase =
+    typeof params.icon === "string" && cat.indexByName.has(params.icon) ? params.icon : null;
+  if (baseName.value !== nextBase) baseName.value = nextBase;
 }
 
 function syncRoute() {
@@ -744,9 +721,9 @@ function syncRoute() {
   if (hasQuery.value) next.q = query.value;
   if (filters.categories.length) next.category = filters.categories.join(",");
   if (filters.variants.length) next.variant = filters.variants.join(",");
-  // 排序只在无搜索时有意义，URL 也只在此时写入；默认 related 省略
-  if (!searching.value && sort.value !== "related") next.sort = sort.value;
-  if (pinned.value) next.anchor = pinned.value;
+  // 排序只在无搜索时有意义，URL 也只在此时写入；默认 A→Z 省略
+  if (!searching.value && sort.value !== "nameAsc") next.sort = sort.value;
+  if (baseName.value) next.icon = baseName.value;
 
   const current = route.query;
   const same =
@@ -768,7 +745,7 @@ watch(
   [
     query,
     sort,
-    pinned,
+    baseName,
     () => filters.categories.join(","),
     () => filters.variants.join(","),
     () => strokes.length,
@@ -804,7 +781,7 @@ onMounted(async () => {
     search = createTextSearch(cat.names, labels);
     applyRouteQuery();
     loading.value = false;
-    // 默认按相关度排序，索引在首次需要时构建（Worker 中进行，不阻塞主线程）
+    // 视觉索引用于画图搜索与悬浮相似高亮，页面加载后即构建（Worker 中进行，不阻塞主线程）
     void ensureIndex();
   } catch (cause) {
     loadError.value = cause instanceof Error ? cause.message : String(cause);
@@ -848,15 +825,13 @@ onBeforeUnmount(() => {
         v-if="catalog"
         :sort="sort"
         :searching="searching"
-        :anchor-kind="anchor.kind"
-        :anchor-name="anchor.name"
-        :anchor-pinned="anchor.pinned"
-        :anchor-svg="anchorSvg"
+        :base-kind="base.kind"
+        :base-name="base.name"
+        :base-svg="base.svg"
         :predicted-words="predictedWords"
         :status="statusText"
-        :related-info="relatedInfo"
         @update:sort="sort = $event"
-        @unpin="pinned = null"
+        @unpin="baseName = null"
       />
 
       <div v-if="loading" class="skeleton" aria-busy="true">
@@ -877,6 +852,7 @@ onBeforeUnmount(() => {
         :entries="catalog.entries"
         :icon-size="settings.iconSize"
         :show-names="settings.showNames"
+        :virtual="settings.virtualScroll"
         :searching="searching"
         :terms="highlightTerms"
         :related="related"
@@ -884,10 +860,11 @@ onBeforeUnmount(() => {
         :text-scores="hasQuery ? textScores : null"
         :visual-scores="visualScores"
         :predicted-from="predictedFrom"
-        :pinned-name="pinned"
+        :base-name="baseName"
         @hover="onHover"
         @leave="clearHover"
         @select="onSelect"
+        @copy="onCopy"
       />
     </section>
 
@@ -907,6 +884,13 @@ onBeforeUnmount(() => {
       @erase-start="onEraseStart"
       @erase="onErase"
       @erase-end="onEraseEnd"
+    />
+
+    <IconDetail
+      :entry="detailEntry"
+      :prefix="catalog?.prefix ?? ''"
+      @close="detailIndex = null"
+      @filter="onDetailFilter"
     />
   </div>
 </template>
