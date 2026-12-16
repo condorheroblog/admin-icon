@@ -1,7 +1,7 @@
-# Admin Icon Playground · 需求实现文档
+# 图标预览 Playground · 需求实现文档
 
 > 版本：v1.1（2026-12-15）
-> 目标目录：`/Users/david/i/admin-icon/playground`
+> 目标目录：`<仓库根>/playground`
 > 文档性质：**自包含**。实现所需的全部规则、公式、接口签名与代码片段都写在本文件内，不依赖任何其他工程文件。
 
 ## 0. 文档约定
@@ -23,7 +23,7 @@
 
 ### 1.1 目标
 
-为 `admin-icon` 提供一个在线预览站点：读取根 `dist/` 产物，**默认展示全部图标**，支持文字检索、手绘检索、相似图标发现、分类与变体筛选，并可在设置页调整图标尺寸与画图搜索算法。
+为图标库提供一个在线预览站点：读取根 `dist/` 产物，**默认展示全部图标**，支持文字检索、手绘检索、相似图标发现、分类与变体筛选，并可在设置页调整图标尺寸与画图搜索算法。
 
 ### 1.2 范围内
 
@@ -115,14 +115,14 @@ Vite+ 的内置命令（`vp dev` / `vp build` / `vp preview` / `vp check` / `vp 
     "preview": "vp preview",
     "check": "vp check",
     "test": "vp test",
-    "pwa:assets": "pwa-assets-generator --preset minimal-2023 public/admin-icon.svg"
+    "pwa:assets": "pwa-assets-generator --preset minimal-2023 public/icon.svg"
   }
 }
 ```
 
 - `vp check` = 格式化 + lint + 类型检查。
-- 构建产物为静态站点，部署路径固定为 `/admin-icon/`（如 `https://<user>.github.io/admin-icon/`），构建配置 `base: '/admin-icon/'`。
-- 基础路径生效后，开发与预览地址都带前缀：`http://localhost:5173/admin-icon/`、`http://localhost:4173/admin-icon/`。
+- 构建产物为静态站点，部署路径为 GitHub Pages 子路径（如 `https://<user>.github.io/<仓库名>/`），构建配置 `base: '/<仓库名>/'`。
+- 基础路径生效后，开发与预览地址都带前缀：`http://localhost:5173/<仓库名>/`、`http://localhost:4173/<仓库名>/`。
 
 ### 2.5 目录结构
 
@@ -134,9 +134,9 @@ playground/
 ├── vite.config.ts
 ├── REQUIREMENTS.md
 ├── plugins/
-│   └── admin-icon-data.ts          # 读取根 dist 的虚拟模块插件
+│   └── icon-data.ts                 # 读取根 dist 的虚拟模块插件
 ├── public/
-│   ├── admin-icon.svg              # PWA 图标源（取自 src/svg/admin-icon.svg）
+│   ├── icon.svg                    # PWA 图标源（取自 src/svg/icon.svg）
 │   ├── favicon.ico
 │   ├── favicon.svg
 │   ├── apple-touch-icon-180x180.png
@@ -202,7 +202,7 @@ playground/
 不复制、不提交 `dist` 副本：通过虚拟模块在 dev 与 build 两个阶段直接读取根 `dist/*.json`。
 
 ```ts
-// playground/plugins/admin-icon-data.ts
+// playground/plugins/icon-data.ts
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -210,15 +210,15 @@ import { fileURLToPath } from 'node:url'
 const DIST_DIR = path.resolve(fileURLToPath(new URL('../../dist', import.meta.url)))
 
 const FILES = {
-  'virtual:admin-icon/icons': 'icons.json',
-  'virtual:admin-icon/info': 'info.json',
-  'virtual:admin-icon/metadata': 'metadata.json',
+  'virtual:icon-data/icons': 'icons.json',
+  'virtual:icon-data/info': 'info.json',
+  'virtual:icon-data/metadata': 'metadata.json',
 } as const
 
-export function adminIconDataPlugin() {
+export function iconDataPlugin() {
   const ids = new Set<string>(Object.keys(FILES))
   return {
-    name: 'admin-icon-data',
+    name: 'icon-data',
     resolveId(id: string) {
       return ids.has(id) ? `\0${id}` : null
     },
@@ -230,7 +230,7 @@ export function adminIconDataPlugin() {
       const full = path.join(DIST_DIR, file)
       if (!fs.existsSync(full)) {
         throw new Error(
-          `[admin-icon] 未找到 ${full}，请先在仓库根目录执行 \`pnpm build\` 生成 dist/`,
+          `未找到 ${full}，请先在仓库根目录执行 \`pnpm build\` 生成 dist/`,
         )
       }
       this.addWatchFile(full)          // dist 变更时 dev 自动失效重载
@@ -244,17 +244,17 @@ export function adminIconDataPlugin() {
 
 ```ts
 // playground/src/env.d.ts
-declare module 'virtual:admin-icon/icons' {
+declare module 'virtual:icon-data/icons' {
   import type { IconifyJSON } from '@iconify/types'
   const data: IconifyJSON
   export default data
 }
-declare module 'virtual:admin-icon/info' {
+declare module 'virtual:icon-data/info' {
   import type { IconifyInfo } from '@iconify/types'
   const data: IconifyInfo
   export default data
 }
-declare module 'virtual:admin-icon/metadata' {
+declare module 'virtual:icon-data/metadata' {
   import type { IconifyMetaData } from '@iconify/types'
   const data: IconifyMetaData
   export default data
@@ -266,13 +266,13 @@ declare module 'virtual:admin-icon/metadata' {
 import vue from '@vitejs/plugin-vue'
 import { codeInspectorPlugin } from 'code-inspector-plugin'
 import { defineConfig } from 'vite-plus'
-import { adminIconDataPlugin } from './plugins/admin-icon-data'
+import { iconDataPlugin } from './plugins/icon-data'
 
 export default defineConfig({
-  base: '/admin-icon/',
+  base: '/<仓库名>/',
   plugins: [
     vue(),
-    adminIconDataPlugin(),
+    iconDataPlugin(),
     codeInspectorPlugin({ bundler: 'vite', showSwitch: true }),
   ],
   server: { port: 5173, open: true },
@@ -296,28 +296,29 @@ import vue from '@vitejs/plugin-vue'
 import { codeInspectorPlugin } from 'code-inspector-plugin'
 import { defineConfig } from 'vite-plus'
 import { VitePWA } from 'vite-plugin-pwa'
-import { adminIconDataPlugin } from './plugins/admin-icon-data'
+import { iconDataPlugin } from './plugins/icon-data'
 
 export default defineConfig({
-  base: '/admin-icon/',
+  base: '/<仓库名>/',
   plugins: [
     vue(),
-    adminIconDataPlugin(),
+    iconDataPlugin(),
     codeInspectorPlugin({ bundler: 'vite', showSwitch: true }),
     VitePWA({
       registerType: 'prompt',              // 有新版本时提示，不静默刷新（避免丢失画板内容）
       injectRegister: false,               // 由 virtual:pwa-register/vue 手动注册
       includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: 'Admin Icon Playground',
-        short_name: 'Admin Icon',
+        name: '图标预览',
+        short_name: 'Icon Preview',
         description: '图标预览与检索：文字搜索、画图搜索、相似图标',
         lang: 'zh-CN',
         theme_color: '#2f6feb',
         background_color: '#ffffff',
         display: 'standalone',
-        start_url: '/admin-icon/',
-        scope: '/admin-icon/',
+        // start_url / scope 必须与 base 保持同一路径前缀
+        start_url: '/<仓库名>/',
+        scope: '/<仓库名>/',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
@@ -327,17 +328,17 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
-        // 主 chunk 内联了图标数据（Remix Icon 约 1.1 MB JSON），需放宽默认的 2 MiB 上限
+        // 主 chunk 内联了图标数据（全量图标 JSON），需放宽默认的 2 MiB 上限
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         cleanupOutdatedCaches: true,
-        navigateFallback: 'index.html',    // 相对 SW 作用域解析为 /admin-icon/index.html
+        navigateFallback: 'index.html',    // 相对 SW 作用域解析为 base 子路径下的 index.html
         runtimeCaching: [
           {
             // 语义模型权重与别名表：懒加载 + 长期缓存
             urlPattern: /\.(?:bin|json)$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'admin-icon-model',
+              cacheName: 'icon-model',
               expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 30 },
               cacheableResponse: { statuses: [0, 200] },
             },
@@ -370,7 +371,7 @@ PWA 图标一次性生成并提交（`@vite-pwa/assets-generator` 依赖 `sharp`
 
 ```bash
 # 在 playground 目录执行；源图取项目自带图标
-pnpm exec pwa-assets-generator --preset minimal-2023 public/admin-icon.svg
+pnpm exec pwa-assets-generator --preset minimal-2023 public/icon.svg
 ```
 
 生成物：`favicon.ico`（48×48）、`favicon.svg`、`apple-touch-icon-180x180.png`、`pwa-64x64.png`、`pwa-192x192.png`、`pwa-512x512.png`（`purpose: any`）、`maskable-icon-512x512.png`（`purpose: maskable`）。具体参数以 `pwa-assets-generator --help` 为准。
@@ -415,7 +416,7 @@ pnpm exec pwa-assets-generator --preset minimal-2023 public/admin-icon.svg
 | 内联 `categories` | 20 个分类：Arrows、Buildings、Business、Communication、Design、Development、Device、Document、Editor、Finance、Food、Game & Sports、Health & Medical、Logos、Map、Media、Others、System、User & Faces、Weather |
 | 内联 `info.samples` | `lock-2-line`、`mark-pen-fill`、`moon-line`、`filter-2-fill`、`text`、`add-line` |
 | 无后缀图标 | 151 个（如 `a-b`、`ai`、`align-center`、`bold`、`text`），落入变体兜底桶 |
-| `info.json` / `metadata.json` | 仍是旧的本项目数据（`samples` 为 `admin-icon`、`categories` 为空），按上面的优先级与校验规则处理 |
+| `info.json` / `metadata.json` | 为占位数据（`samples` 与 `categories` 可能为空），按上面的优先级与校验规则处理 |
 | 文件体积 | `icons.json` 约 1.1 MB |
 
 ### 3.2 图标条目规范化
@@ -609,7 +610,7 @@ export function bucketVariants(
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ ◆ Admin Icon   1,234 个图标              [中文 | English]  [☀/🌙]  [⚙ 设置]   │ 顶栏 56px（吸顶）
+│ ◆ 图标预览   1,234 个图标              [中文 | English]  [☀/🌙]  [⚙ 设置]   │ 顶栏 56px（吸顶）
 ├──────────────────────────────────────────────────────────────────────────────┤
 │ [🔍 搜索图标名…                          ]  [? 语法]  [✎ 画图搜索]            │ 搜索行
 │  分类   (全部) (Arrows 12) (Buildings 8) (Design 20) …                       │ 有数据才出现
@@ -1077,7 +1078,7 @@ export const i18n = createI18n({
 ```ts
 // src/locales/en.ts（节选）
 export default {
-  app: { title: 'Admin Icon', icons: '{count} icons' },
+  app: { title: 'Icon Preview', icons: '{count} icons' },
   search: {
     placeholder: 'Search icon names…',
     syntax: {
@@ -1124,7 +1125,7 @@ export default {
 import { createRouter, createWebHashHistory } from 'vue-router'
 
 export const router = createRouter({
-  history: createWebHashHistory(import.meta.env.BASE_URL),   // hash 模式 + 部署基础路径 /admin-icon/
+  history: createWebHashHistory(import.meta.env.BASE_URL),   // hash 模式，base 见 vite.config.ts
   routes: [
     { path: '/', name: 'browse', component: () => import('../views/BrowseView.vue') },
     { path: '/settings', name: 'settings', component: () => import('../views/SettingsView.vue') },
@@ -1139,7 +1140,7 @@ export const router = createRouter({
 | `#/settings` | 设置页 | 主题、语言、图标尺寸、匹配算法、重置 |
 
 - 路由组件懒加载；`App.vue` 放置 `<RouterView />`；顶栏设置入口用 `<RouterLink to="/settings">`，设置页"返回"用 `<RouterLink to="/">`。
-- 选用 hash 模式：部署到 `/admin-icon/` 子路径无需服务器重写规则；基础路径取 `import.meta.env.BASE_URL`（即 `/admin-icon/`），保证直接刷新 `#/settings` 不会 404。
+- 选用 hash 模式：部署到 GitHub Pages 子路径无需服务器重写规则；基础路径取 `import.meta.env.BASE_URL`（即 vite.config.ts 的 `base`），保证直接刷新 `#/settings` 不会 404。
 - 未匹配路径统一重定向到浏览页。
 
 **查询参数**（`#/…?key=value`，与路由无关）：
@@ -1156,7 +1157,7 @@ export const router = createRouter({
 - 路由切换时保留查询参数（从设置页返回浏览页不丢失搜索与筛选）。
 - 草图**不进入 URL**。
 
-**设置持久化**：`localStorage['admin-icon-playground:settings']`
+**设置持久化**：`localStorage['icon-playground:settings']`
 
 ```json
 { "version": 1, "theme": "system", "locale": "auto", "iconSize": 24, "sketchAlgorithm": "hybrid" }
@@ -1222,7 +1223,7 @@ function close() {
 
 **验证步骤**：
 
-1. `vp build && vp preview`，用 Chrome / Edge 打开 `http://localhost:4173/admin-icon/` 并等待"已可离线使用"提示；
+1. `vp build && vp preview`，用 Chrome / Edge 打开 `http://localhost:4173/<仓库名>/` 并等待"已可离线使用"提示；
 2. DevTools → Application → Service Workers 确认已激活，Manifest 无报错；
 3. 勾选 Offline 后刷新页面：网格、搜索、画图搜索、设置均可用；
 4. 修改源码后重新构建并刷新：出现"有新版本"提示，点击后加载新版本；
@@ -1801,7 +1802,7 @@ route.query.q                        // 读取查询参数（值为 string | str
 ```
 
 - v5 对 v4 用户无破坏性变更（未使用文件式路由时直接升级即可）。
-- `createWebHashHistory(base?)` 适用于无法配置服务端重写的部署；`base` 传入 `import.meta.env.BASE_URL`（`/admin-icon/`）。
+- `createWebHashHistory(base?)` 适用于无法配置服务端重写的部署；`base` 传入 `import.meta.env.BASE_URL`（vite.config.ts 的 `base`）。
 
 ### 7.7 `vue-i18n`
 
@@ -1965,7 +1966,7 @@ flowchart TD
 22. `vite-plugin-pwa`：`vp build` 产物含 `manifest.webmanifest` 与 Service Worker；首次加载后断网刷新，网格、搜索、画图搜索、设置均可用。
 23. 有新版本时出现更新提示、不自动刷新；点击刷新后加载新版本，旧缓存被清理。
 24. 开发环境不注册 Service Worker（`devOptions.enabled = false`），HMR 正常。
-25. 部署在 `/admin-icon/` 子路径下：静态资源、路由、manifest 均正确——直接刷新 `#/settings` 不 404，Service Worker 作用域为 `/admin-icon/`，`start_url` 为 `/admin-icon/`。
+25. 部署在 GitHub Pages 子路径下：静态资源、路由、manifest 均正确——直接刷新 `#/settings` 不 404，Service Worker 作用域为 `base` 路径，`start_url` 与 `base` 一致。
 
 ---
 
@@ -1995,7 +1996,7 @@ flowchart TD
 | 视觉相似只用形状，不掺名称语义 | 规则简单、可解释，且与"按 `sketch-svg-match` 相关程度排序"一致 |
 | 索引在 Worker 构建、按算法内存缓存 | 单图标集规模可控，避免引入 IndexedDB 与失效逻辑 |
 | 图标数据内联进 bundle | 免去运行时请求与路径配置；图标量极大时可改为 `?url` 懒加载 |
-| 路由用 hash 模式 + 固定 `base: '/admin-icon/'` | 子路径部署无需服务器重写规则，PWA 的 `start_url` / `scope` 直接用绝对路径，行为更明确 |
+| 路由用 hash 模式 + 可配置 `base` | 子路径部署无需服务器重写规则，PWA 的 `start_url` / `scope` 直接用绝对路径，行为更明确 |
 | PWA 用 `prompt` 而非 `autoUpdate` | 静默更新会丢失画板笔画与搜索状态，提示更新更安全 |
 | 模型资源运行时缓存而非预缓存 | 预缓存会拖慢首次安装；语义预测本就是懒加载能力 |
 

@@ -1,8 +1,8 @@
 import type { IconifyInfo, IconifyJSON, IconifyMetaData } from "@iconify/types";
-import iconsJson from "virtual:admin-icon/icons";
-import infoJson from "virtual:admin-icon/info";
-import keywordsJson from "virtual:admin-icon/keywords";
-import metadataJson from "virtual:admin-icon/metadata";
+import iconsJson from "virtual:icon-data/icons";
+import infoJson from "virtual:icon-data/info";
+import keywordsJson from "virtual:icon-data/keywords";
+import metadataJson from "virtual:icon-data/metadata";
 
 /** info.json 实际带有 prefix 字段，IconifyInfo 类型未声明 */
 export type LoadedInfo = IconifyInfo & { prefix?: string };
@@ -21,7 +21,7 @@ let warned = false;
 function warnOnce(message: string) {
   if (warned) return;
   warned = true;
-  console.warn(`[admin-icon] ${message}`);
+  console.warn(message);
 }
 
 /** 装载并校验根 dist 产物 */

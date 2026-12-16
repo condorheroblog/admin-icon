@@ -2,7 +2,7 @@
 	"name": "admin-icon",
 	"type": "module",
 	"version": "0.0.0",
-	"description": "Admin Icon",
+	"description": "Icon set template",
 	"author": {
 		"name": "Condor Hero"
 	},
@@ -17,9 +17,9 @@
 	},
 	"keywords": [
 		"icon",
-		"admin icon",
+		"icons",
 		"iconify",
-		"preset-icon"
+		"svg"
 	],
 	"exports": {
 		"./*": "./*",

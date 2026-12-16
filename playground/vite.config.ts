@@ -2,7 +2,7 @@ import vue from "@vitejs/plugin-vue";
 import { codeInspectorPlugin } from "code-inspector-plugin";
 import { defineConfig, lazyPlugins, type Plugin, type PluginOption } from "vite-plus";
 import { VitePWA } from "vite-plugin-pwa";
-import { adminIconDataPlugin } from "./plugins/admin-icon-data";
+import { iconDataPlugin } from "./plugins/icon-data";
 
 /** code-inspector-plugin 仅在开发环境生效，生产构建与测试不注入 */
 function devOnly(plugin: PluginOption): PluginOption[] {
@@ -16,26 +16,30 @@ function devOnly(plugin: PluginOption): PluginOption[] {
   });
 }
 
+/** GitHub Pages 部署子路径：克隆后按仓库名修改此处即可（部署到根域名则改为 "/"） */
+const BASE_URL = "/admin-icon/";
+
 export default defineConfig({
-  base: "/admin-icon/",
+  base: BASE_URL,
   plugins: lazyPlugins(() => [
     vue(),
-    adminIconDataPlugin(),
+    iconDataPlugin(),
     ...devOnly(codeInspectorPlugin({ bundler: "vite", showSwitch: false })),
     VitePWA({
       registerType: "prompt", // 有新版本时提示，不静默刷新（避免丢失画板内容）
       injectRegister: false, // 由 virtual:pwa-register/vue 手动注册
       includeAssets: ["favicon.ico", "favicon.svg", "apple-touch-icon-180x180.png"],
       manifest: {
-        name: "Admin Icon Playground",
-        short_name: "Admin Icon",
+        name: "图标预览",
+        short_name: "Icon Preview",
         description: "图标预览与检索：文字搜索、画图搜索、相似图标",
         lang: "zh-CN",
         theme_color: "#2f6feb",
         background_color: "#ffffff",
         display: "standalone",
-        start_url: "/admin-icon/",
-        scope: "/admin-icon/",
+        // start_url / scope 必须与 base 保持同一路径前缀
+        start_url: BASE_URL,
+        scope: BASE_URL,
         icons: [
           { src: "pwa-64x64.png", sizes: "64x64", type: "image/png" },
           { src: "pwa-192x192.png", sizes: "192x192", type: "image/png" },
@@ -50,17 +54,17 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
-        // 主 chunk 内联了图标数据（Remix Icon 约 1.1 MB JSON），需放宽默认的 2 MiB 上限
+        // 主 chunk 内联了图标数据（全量图标 JSON），需放宽默认的 2 MiB 上限
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         cleanupOutdatedCaches: true,
-        navigateFallback: "index.html", // 相对 SW 作用域解析为 /admin-icon/index.html
+        navigateFallback: "index.html", // 相对 SW 作用域解析为 base 子路径下的 index.html
         runtimeCaching: [
           {
             // 语义模型权重与别名表：懒加载 + 长期缓存
             urlPattern: /\.(?:bin|json)$/,
             handler: "CacheFirst",
             options: {
-              cacheName: "admin-icon-model",
+              cacheName: "icon-model",
               expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 30 },
               cacheableResponse: { statuses: [0, 200] },
             },

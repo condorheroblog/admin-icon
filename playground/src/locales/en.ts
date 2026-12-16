@@ -1,6 +1,6 @@
 export default {
   app: {
-    title: "Admin Icon",
+    title: "Icon Preview",
     icons: "{count} icons",
     settings: "Settings",
   },

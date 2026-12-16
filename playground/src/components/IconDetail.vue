@@ -112,7 +112,7 @@ async function onDownloadPng() {
     });
     message.success(t("message.downloadPng", { name: entry.name }));
   } catch (cause) {
-    console.error("[admin-icon] PNG 导出失败", cause);
+    console.error("PNG 导出失败", cause);
     message.error(t("message.downloadFailed"));
   }
 }

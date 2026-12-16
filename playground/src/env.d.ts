@@ -7,23 +7,23 @@ declare module "*.vue" {
   export default component;
 }
 
-declare module "virtual:admin-icon/icons" {
+declare module "virtual:icon-data/icons" {
   import type { IconifyJSON } from "@iconify/types";
   const data: IconifyJSON;
   export default data;
 }
-declare module "virtual:admin-icon/info" {
+declare module "virtual:icon-data/info" {
   import type { IconifyInfo } from "@iconify/types";
   // info.json 实际带有 prefix 字段，IconifyInfo 类型未声明
   const data: IconifyInfo & { prefix?: string };
   export default data;
 }
-declare module "virtual:admin-icon/metadata" {
+declare module "virtual:icon-data/metadata" {
   import type { IconifyMetaData } from "@iconify/types";
   const data: IconifyMetaData;
   export default data;
 }
-declare module "virtual:admin-icon/keywords" {
+declare module "virtual:icon-data/keywords" {
   /** 图标名 → 中文名；iconfont 下载包缺省时为空对象 */
   const data: Record<string, string>;
   export default data;

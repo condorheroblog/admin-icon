@@ -39,7 +39,7 @@ export const SKETCH_ALGORITHMS: readonly SketchAlgorithm[] = [
   "hog",
   "dhash",
 ];
-export const STORAGE_KEY = "admin-icon-playground:settings";
+export const STORAGE_KEY = "icon-playground:settings";
 
 const THEMES: readonly ThemeSetting[] = ["light", "dark", "system"];
 const LOCALES: readonly LocaleSetting[] = ["auto", "zh-CN", "en"];

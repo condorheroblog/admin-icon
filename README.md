@@ -35,7 +35,7 @@ cd admin-icon
 
 pnpm install
 pnpm build                 # 生成 dist/ 产物
-pnpm --filter admin-icon-playground dev   # 启动本地预览站
+pnpm --filter ./playground dev   # 启动本地预览站
 ```
 
 然后把 `src/svg/` 清空，换成你自己的 SVG（文件名即图标名，子文件夹会自动归类为分组），并把 [package.json](package.json) 的 `name` 改成你的私有 scope——图标前缀、CSS 类名、`info.json` 中的 name 都会自动取自它。
@@ -47,7 +47,7 @@ pnpm --filter admin-icon-playground dev   # 启动本地预览站
 ### 方式 A：组件式引用（配合 unplugin-icons）
 
 ```tsx
-import { Home } from '~icons/admin-icon/home';
+import { Home } from '~icons/<你的包名>/home';
 
 function App() {
   return (
@@ -56,18 +56,18 @@ function App() {
 }
 ```
 
-其中 `admin-icon` 是 `package.json` 里的包名，`home` 对应 `home.svg`。配合 Iconify 插件可获得编辑器自动补全。
+其中 `<你的包名>` 是 [package.json](package.json) 里的 `name`，`home` 对应 `home.svg`。配合 Iconify 插件可获得编辑器自动补全。
 
 ### 方式 B：纯 CSS 引入
 
 引入构建产物中的 CSS，HTML 里写类名即可。
 
 ```css
-@import "admin-icon/dist/index.css";
+@import "<你的包名>/dist/index.css";
 ```
 
 ```html
-<i class="admin-icon-home" style="font-size:24px; color:#000;"></i>
+<i class="<你的包名>-home" style="font-size:24px; color:#000;"></i>
 ```
 
 > 原理参见 Anthony Fu 的博客：[《聊聊纯 CSS 图标》](https://antfu.me/posts/icons-in-pure-css-zh)。
@@ -122,17 +122,15 @@ pnpm build
 
 | 位置 | 说明 |
 |------|------|
-| [playground/vite.config.ts](playground/vite.config.ts) | `base` 与 PWA 的 `start_url` / `scope`（GitHub Pages 部署路径，按仓库名调整；部署到根域名可改为 `"/"`）、manifest 的 `name` / `short_name` / `description`。 |
-| [playground/index.html](playground/index.html) | 站点标题与 meta description。 |
-| [playground/public/](playground/public/) | 预览站 favicon、PWA 图标（`admin-icon.svg` 是源文件，改完后重跑 `pnpm pwa:assets`）。 |
-| [playground/plugins/admin-icon-data.ts](playground/plugins/admin-icon-data.ts) 与 [src/env.d.ts](src/env.d.ts) | 虚拟模块名 `virtual:admin-icon/*`（仅内部约定，不同步改名不影响功能）。 |
-| [playground/src/composables/useSettings.ts](playground/src/composables/useSettings.ts) | localStorage 键名 `admin-icon-playground:settings`。 |
+| [playground/vite.config.ts](playground/vite.config.ts) | `base`（GitHub Pages 部署子路径，**唯一需要改部署路径的地方**）；`start_url` / `scope` 已注释说明需与 `base` 保持一致 |
+| [playground/index.html](playground/index.html) | 站点标题与 meta description（可选）。 |
+| [playground/public/](playground/public/) | 预览站 favicon、PWA 图标（`icon.svg` 是源文件，换完后在 playground 目录重跑 `pnpm pwa:assets`）。 |
 
 ### 4. GitHub Pages 部署（按需改）
 
 | 位置 | 说明 |
 |------|------|
-| [.github/workflows/deploy.yml](.github/workflows/deploy.yml) | 打 `v*` 标签时触发部署；其中 `pnpm --filter icones run build` 是旧包名残留，应改为 `pnpm --filter admin-icon-playground run build`。 |
+| [.github/workflows/deploy.yml](.github/workflows/deploy.yml) | 打 `v*` 标签时触发部署；也可手动触发部署。 |
 
 ---
 

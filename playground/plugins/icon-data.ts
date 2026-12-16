@@ -6,19 +6,19 @@ import type { Plugin } from "vite-plus";
 const DIST_DIR = path.resolve(fileURLToPath(new URL("../../dist", import.meta.url)));
 
 const FILES = {
-  "virtual:admin-icon/icons": "icons.json",
-  "virtual:admin-icon/info": "info.json",
-  "virtual:admin-icon/metadata": "metadata.json",
+  "virtual:icon-data/icons": "icons.json",
+  "virtual:icon-data/info": "info.json",
+  "virtual:icon-data/metadata": "metadata.json",
 } as const;
 
 /** 图标中文名：iconfont 下载包存在时才生成，缺失时回退空对象 */
-const KEYWORDS_ID = "virtual:admin-icon/keywords";
+const KEYWORDS_ID = "virtual:icon-data/keywords";
 const KEYWORDS_FILE = "keywords.json";
 
-export function adminIconDataPlugin(): Plugin {
+export function iconDataPlugin(): Plugin {
   const ids = new Set<string>([...Object.keys(FILES), KEYWORDS_ID]);
   return {
-    name: "admin-icon-data",
+    name: "icon-data",
     resolveId(id: string) {
       return ids.has(id) ? `\0${id}` : null;
     },
@@ -36,9 +36,7 @@ export function adminIconDataPlugin(): Plugin {
       if (!file) return null;
       const full = path.join(DIST_DIR, file);
       if (!fs.existsSync(full)) {
-        throw new Error(
-          `[admin-icon] 未找到 ${full}，请先在仓库根目录执行 \`pnpm build\` 生成 dist/`,
-        );
+        throw new Error(`未找到 ${full}，请先在仓库根目录执行 \`pnpm build\` 生成 dist/`);
       }
       this.addWatchFile(full); // dist 变更时 dev 自动失效重载
       const raw = fs.readFileSync(full, "utf-8");

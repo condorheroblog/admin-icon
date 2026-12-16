@@ -1,5 +1,5 @@
 {
-  "name": "admin-icon-playground",
+  "name": "icon-playground",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     "preview": "vp preview",
     "check": "vp check",
     "test": "vp test",
-    "pwa:assets": "pwa-assets-generator --preset minimal-2023 public/admin-icon.svg"
+    "pwa:assets": "pwa-assets-generator --preset minimal-2023 public/icon.svg"
   },
   "dependencies": {
     "@iconify/utils": "^3.1.8",

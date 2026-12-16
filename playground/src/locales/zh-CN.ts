@@ -1,6 +1,6 @@
 export default {
   app: {
-    title: "Admin Icon",
+    title: "图标预览",
     icons: "{count} 个图标",
     settings: "设置",
   },

@@ -109,7 +109,7 @@ function buildIconSetInfo(names: string[]): IconifyInfo {
 		: { title: "MIT", spdx: "MIT" };
 
 	return {
-		name: packageJSON.name || "Admin Icon",
+		name: packageJSON.name || "Icon Set",
 		total: names.length,
 		version: packageJSON.version,
 		author,
@@ -117,7 +117,7 @@ function buildIconSetInfo(names: string[]): IconifyInfo {
 		samples: names.slice(0, 3), // 取前三个图标作为示例
 		height: 24,
 		category: "UI 24px",
-		tags: ["admin", "icon", "svg"],
+		tags: ["icon", "svg"],
 		palette: false,
 	};
 }

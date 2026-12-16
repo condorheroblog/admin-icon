@@ -384,7 +384,7 @@ async function ensureIndex() {
   } catch (cause) {
     if (token !== buildToken) return;
     indexStatus.value = "error";
-    console.error("[admin-icon] 视觉索引构建失败", cause);
+    console.error("视觉索引构建失败", cause);
   }
 }
 
