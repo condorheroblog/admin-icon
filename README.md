@@ -47,7 +47,7 @@ pnpm --filter admin-icon-playground dev   # 启动本地预览站
 ### 方式 A：组件式引用（配合 unplugin-icons）
 
 ```tsx
-import Home from '~icons/admin-icon/home';
+import { Home } from '~icons/admin-icon/home';
 
 function App() {
   return (
