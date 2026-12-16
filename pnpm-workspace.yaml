@@ -1,5 +1,10 @@
 minimumReleaseAgeExcludePrune: true
-trustPolicy: ignore-downgrades
+
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  - '@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1'
+  - vite@5.4.21
+
 shellEmulator: true
 
 packages:
