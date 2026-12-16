@@ -40,6 +40,8 @@ const svgString = content.match(/window\._iconfont_svg_string_\d+\s*=\s*'([\s\S]
 if (!svgString)
 	throw new Error(`未找到 SVG 字符串：${ICONFONT_FILE}`);
 
+/* 先清空输出目录里的旧 SVG，避免残留已删除的图标 */
+fs.rmSync(OUTPUT_DIR, { recursive: true, force: true });
 fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
 let count = 0;

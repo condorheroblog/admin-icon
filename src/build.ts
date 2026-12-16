@@ -17,6 +17,7 @@ import { join } from "node:path";
 import { cleanupSVG, deOptimisePaths, importDirectory, runSVGO } from "@iconify/tools";
 import { encodeSvgForCss } from "@iconify/utils/lib/svg/encode-svg-for-css";
 import chalk from "chalk";
+import { warnOnKeywordConflict } from "./import-warnings";
 
 const packageJSON = JSON.parse(fs.readFileSync("./package.json", "utf-8"));
 
@@ -224,6 +225,12 @@ async function main() {
 		prefix: ICON_PREFIX,
 		includeSubDirs: true,
 		ignoreImportErrors: "warn",
+		// 介入命名规范化过程，对折叠/撞名提前发出警告
+		keyword: (file, keyword) => {
+			const relPath = `${file.subdir}${file.file}${file.ext}`;
+			warnOnKeywordConflict(relPath, file.file, keyword);
+			return keyword;
+		},
 	});
 
 	/*

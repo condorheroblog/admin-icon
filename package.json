@@ -39,6 +39,7 @@
 	],
 	"scripts": {
 		"build": "tsx src/build.ts",
+		"build:all": "pnpm extract:svg && pnpm build",
 		"extract:svg": "tsx scripts/extract-svg.ts",
 		"lint": "eslint .",
 		"lint:fix": "eslint . --fix",
@@ -47,16 +48,29 @@
 	},
 	"devDependencies": {
 		"@antfu/eslint-config": "^10.0.0",
+		"@commitlint/cli": "^21.3.0",
+		"@commitlint/config-conventional": "^21.3.0",
 		"@iconify/tools": "^5.0.14",
 		"@iconify/types": "^2.0.0",
 		"@iconify/utils": "^3.1.8",
 		"@types/node": "^26.6.12",
 		"@vue/theme": "2.3.0",
 		"chalk": "4.1.2",
+		"lint-staged": "^17.7.0",
+		"simple-git-hooks": "^2.14.0",
 		"pnpm": "^12.29.0",
 		"tsx": "^4.23.16",
-		"typescript": "^7.0.2",
+		"typescript": "^6.0.3",
 		"vitest": "^5.1.2"
+	},
+	"simple-git-hooks": {
+		"pre-commit": "npx lint-staged",
+		"commit-msg": "npx commitlint --edit"
+	},
+	"lint-staged": {
+		"*": [
+			"eslint --fix"
+		]
 	},
 	"publishConfig": {
 		"access": "public",
