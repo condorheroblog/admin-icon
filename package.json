@@ -39,6 +39,7 @@
 	],
 	"scripts": {
 		"build": "tsx src/build.ts",
+		"extract:svg": "tsx scripts/extract-svg.ts",
 		"lint": "eslint .",
 		"lint:fix": "eslint . --fix",
 		"publish": "pnpm publish --no-git-checks --access=public",
