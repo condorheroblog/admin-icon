@@ -43,6 +43,7 @@
 		"extract:svg": "tsx scripts/extract-svg.ts",
 		"lint": "eslint .",
 		"lint:fix": "eslint . --fix",
+		"prepare": "simple-git-hooks",
 		"publish": "pnpm publish --no-git-checks --access=public",
 		"test": "vitest"
 	},
