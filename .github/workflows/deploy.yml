@@ -31,10 +31,7 @@ jobs:
       - name: Install and Build 🔧
         run: |
           pnpm install -r
-          pnpm --filter admin-icon run build
-
-      - name: Build playground 🔧
-        run: pnpm --filter icones run build
+          pnpm --filter . run build && pnpm --filter ./playground run build
 
       - name: Deploy 🚀
         uses: JamesIves/github-pages-deploy-action@v4
