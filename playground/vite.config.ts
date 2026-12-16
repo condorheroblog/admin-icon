@@ -21,7 +21,7 @@ export default defineConfig({
   plugins: lazyPlugins(() => [
     vue(),
     adminIconDataPlugin(),
-    ...devOnly(codeInspectorPlugin({ bundler: "vite", showSwitch: true })),
+    ...devOnly(codeInspectorPlugin({ bundler: "vite", showSwitch: false })),
     VitePWA({
       registerType: "prompt", // 有新版本时提示，不静默刷新（避免丢失画板内容）
       injectRegister: false, // 由 virtual:pwa-register/vue 手动注册
