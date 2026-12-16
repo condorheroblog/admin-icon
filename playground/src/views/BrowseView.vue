@@ -5,6 +5,7 @@ import { prepareQuery } from "sketch-svg-match";
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
+import BackToTop from "../components/BackToTop.vue";
 import EmptyState from "../components/EmptyState.vue";
 import FilterRail from "../components/FilterRail.vue";
 import IconDetail from "../components/IconDetail.vue";
@@ -892,6 +893,8 @@ onBeforeUnmount(() => {
       @close="detailIndex = null"
       @filter="onDetailFilter"
     />
+
+    <BackToTop />
   </div>
 </template>
 

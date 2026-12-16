@@ -149,6 +149,7 @@ export default {
   },
   common: {
     close: "Close",
+    backToTop: "Back to top",
   },
   pwa: {
     update: "New version available",

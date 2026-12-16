@@ -144,6 +144,7 @@ export default {
   },
   common: {
     close: "关闭",
+    backToTop: "回到顶部",
   },
   pwa: {
     update: "有新版本可用",
