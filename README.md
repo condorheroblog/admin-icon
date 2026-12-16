@@ -113,6 +113,11 @@ pnpm build
 | [package.json](package.json) | `name`（决定图标前缀与 CSS 类名）、`version`、`description`、`author`、`license`、`homepage` / `repository` / `bugs`、`publishConfig.registry`。 |
 | [LICENSE](LICENSE) | 版权行 `Copyright (c) 2025 CondorHero` 改为你的名称。 |
 
+> 💡 **关于拼写检查误报**：改完 `name` 后，你的新包名（以及 `Iconify` 这类专有名词）可能被 VS Code 的 Code Spell Checker 标记为拼写错误（红色波浪线）。这只是编辑器拼写提示，**不影响任何构建与运行**。处理方式二选一：
+>
+> - 快速方式：把光标移到波浪线上 → `Cmd + .`（Quick Fix）→ 选择「Add *xxx* to workspace settings」，IDE 会自动把它加入白名单；
+> - 手动方式：直接编辑 [.vscode/settings.json](.vscode/settings.json) 的 `cSpell.words` 数组，把需要忽略的词逐个追加进去（仓库内置了 `Iconify` 作为示例）。
+
 ### 3. 在线预览 Playground（按需改）
 
 | 位置 | 说明 |
