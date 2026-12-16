@@ -22,7 +22,7 @@ export interface Settings {
   theme: ThemeSetting;
   locale: LocaleSetting;
   iconSize: number;
-  /** 网格中是否在图标下方常显名称 */
+  /** 网格中是否在图标下方常显名称；默认开启 */
   showNames: boolean;
   /** 网格是否启用虚拟滚动；默认关闭，保证浏览器页内搜索能跳转到任意图标 */
   virtualScroll: boolean;
@@ -49,7 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
   locale: "auto",
   iconSize: ICON_SIZE.default,
-  showNames: false,
+  showNames: true,
   virtualScroll: false,
   detailMode: "dialog",
   detailDirection: "bottom",
